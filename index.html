@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Je vigile la loi : référence sur les textes qui régissent la vie politique, sociale et économique au Cameroun, module habitat et foncier. Recherche par mot-clé, fiches avec statut de vérification et liens vers les sources officielles.">
+<title>Je vigile la loi</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f6b4a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root { --bg:#f7f6f2; --fg:#1d1d1b; --muted:#5f5f5a; --card:#ffffff; --line:#d9d6cc; --accent:#1f6b4a; --warn:#9a6700; --ok:#1f6b4a; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg:#171815; --fg:#ecebe6; --muted:#a3a29a; --card:#22231f; --line:#3a3b35; --accent:#5fb88b; --warn:#e0b25a; --ok:#5fb88b; }
+}
+:root[data-theme="dark"] { --bg:#171815; --fg:#ecebe6; --muted:#a3a29a; --card:#22231f; --line:#3a3b35; --accent:#5fb88b; --warn:#e0b25a; --ok:#5fb88b; }
+* { box-sizing: border-box; }
+html, body { margin:0; background:var(--bg); color:var(--fg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { padding: env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px); }
+header { max-width: 860px; margin: 0 auto; padding: 24px 0 8px; }
+h1 { margin: 0; font-size: 1.7rem; color: var(--accent); }
+.sub { color: var(--muted); margin: 4px 0 16px; }
+main { max-width: 860px; margin: 0 auto; padding-bottom: 40px; }
+input[type=search] { width:100%; padding:12px 14px; font-size:1rem; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--fg); }
+.tabs { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+.tab { border:1px solid var(--line); background:var(--card); color:var(--fg); padding:8px 12px; border-radius:999px; cursor:pointer; font-size:.9rem; }
+.tab[aria-pressed="true"] { background:var(--accent); color:#fff; border-color:var(--accent); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:14px; }
+.card h2 { margin:0 0 6px; font-size:1.1rem; }
+.ref { font-weight:600; color:var(--accent); font-size:.92rem; }
+.badge { display:inline-block; font-size:.78rem; padding:2px 8px; border-radius:6px; margin-left:6px; border:1px solid currentColor; }
+.badge.ok { color:var(--ok); }
+.badge.todo { color:var(--warn); }
+.card p { margin:8px 0; line-height:1.5; }
+.card a { color:var(--accent); }
+.empty { color:var(--muted); text-align:center; padding:30px 0; }
+footer { max-width:860px; margin:0 auto; padding:16px 0 32px; color:var(--muted); font-size:.85rem; line-height:1.5; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Je vigile la loi</h1>
+  <p class="sub">Les textes qui encadrent la vie politique, sociale et économique au Cameroun, expliqués simplement.</p>
+  <input type="search" id="q" placeholder="Rechercher : bail, expropriation, titre foncier, permis…" aria-label="Rechercher">
+  <div class="tabs" id="tabs"></div>
+</header>
+<main>
+  <div id="list"></div>
+</main>
+<footer>
+  Cette application donne une information générale et ne remplace pas un avis juridique. Les fiches marquées « À clarifier par un juge » n'ont pas encore été confrontées au Journal officiel de la République du Cameroun. Ne les utilisez pas comme référence définitive : faites-les clarifier par un juge ou un avocat avant toute décision. Sources de référence : Journal officiel de la République du Cameroun, site du ministère de l'Habitat et du Développement urbain, et textes disponibles sur le site de l'Assemblée nationale.
+</footer>
+<script>
+const MODULES = [
+  { id: "habitat", nom: "Habitat et foncier" },
+  { id: "famille", nom: "Famille et état civil" },
+  { id: "travail", nom: "Travail et emploi" },
+  { id: "economie", nom: "Économie et affaires" },
+  { id: "justice", nom: "Justice et infractions" },
+  { id: "education", nom: "Éducation" },
+  { id: "sante", nom: "Santé" },
+  { id: "institutions", nom: "Institutions et vie politique" }
+];
+
+const FICHES = [
+  {
+    module: "habitat",
+    theme: "Foncier",
+    titre: "Expropriation pour cause d'utilité publique",
+    reference: "Loi n° 85/09 du 4 juillet 1985",
+    statut: "ok",
+    resume: "L'État ou une collectivité peut retirer un bien immobilier à son propriétaire pour un motif d'utilité publique, mais seulement selon une procédure fixée par la loi. Le propriétaire doit recevoir une indemnisation avant de quitter le bien.",
+    droits: "Être informé de la procédure, contester la décision et obtenir une indemnisation.",
+    demarches: "S'adresser à l'administration compétente (préfecture ou service chargé du domaine) et conserver tous les titres de propriété.",
+    source: "Journal officiel de la République du Cameroun"
+  },
+  {
+    module: "habitat",
+    theme: "Foncier",
+    titre: "Régime foncier et statut des terres",
+    reference: "Ordonnance n° 74-1 du 6 juillet 1974 (régime foncier) et ordonnance n° 74-2 du 6 juillet 1974 (régime domanial)",
+    statut: "todo",
+    resume: "Le régime foncier camerounais repose encore largement sur les ordonnances de 1974. Il distingue le domaine national, le domaine privé de l'État et le domaine public. Le titre foncier est le document qui prouve la propriété d'une terre immatriculée.",
+    droits: "À compléter après vérification des articles exacts (types de titres, conditions de délivrance).",
+    demarches: "Le titre foncier est délivré par le conservateur foncier après instruction du dossier. Pour le domaine national, les décrets n° 76/165 et n° 76/166 de 1976 organisent la procédure et la commission consultative. À confirmer avant publication.",
+    source: "Journal officiel de la République du Cameroun"
+  },
+  {
+    module: "habitat",
+    theme: "Location",
+    titre: "Bail d'habitation",
+    reference: "Code civil, articles 1713 et suivants (bail), à confirmer",
+    statut: "todo",
+    resume: "Le contrat de location fixe les obligations du bailleur, qui met le logement à disposition, et du locataire, qui paie le loyer et entretient les lieux.",
+    droits: "À compléter après vérification : forme du contrat, caution, préavis et conditions de résiliation applicables au Cameroun.",
+    demarches: "Conserver le contrat écrit et les quittances de loyer.",
+    source: "Code civil et textes officiels à confirmer"
+  },
+  {
+    module: "habitat",
+    theme: "Construction",
+    titre: "Urbanisme et permis de construire",
+    reference: "Loi n° 2004/003 du 21 avril 2004 régissant l'urbanisme au Cameroun (à confirmer)",
+    statut: "todo",
+    resume: "Les communes élaborent les documents de planification qui fixent l'usage des sols. Le certificat d'urbanisme renseigne sur la situation d'un terrain. Le permis de construire autorise les travaux, notamment dans les zones où il est obligatoire.",
+    droits: "À confirmer : délais d'instruction, recours contre un refus, sanctions et démolition en cas de construction sans permis, prévues par la loi et ses textes d'application.",
+    demarches: "S'adresser à la commune : le maire délivre le certificat d'urbanisme. Pièces généralement demandées selon eRegulations (à confirmer) : certificat de propriété, copie du titre foncier, plan de situation et plan de masse, devis estimatif, demande de permis et quittances des frais.",
+    source: "Ministère de l'Habitat et du Développement urbain"
+  },
+  {
+    module: "habitat",
+    theme: "Logement social",
+    titre: "Logement social et organismes publics",
+    reference: "Arrêté du MINDUH du 21 août 2008 fixant les normes d'habitat social (à confirmer)",
+    statut: "todo",
+    resume: "Le logement social est un habitat dont une partie du coût est prise en charge par l'État, une collectivité décentralisée ou un organisme public, et qui est destiné aux ménages à faible revenu. Le programme gouvernemental de 10 000 logements sociaux, lancé vers 2009-2010, est porté notamment par la Société immobilière du Cameroun (SIC).",
+    droits: "À confirmer : conditions d'accès (revenus, prix d'acquisition, priorités) fixées par les textes et par chaque programme.",
+    demarches: "Se renseigner auprès de la Société immobilière du Cameroun (siège à Yaoundé) et du ministère de l'Habitat et du Développement urbain sur les programmes ouverts. Autres acteurs cités : Crédit foncier du Cameroun et Mission d'Aménagement et d'Équipement des Terrains urbains et ruraux (MAETUR).",
+    source: "Ministère de l'Habitat et du Développement urbain"
+  }
+];
+
+const FICHES_FAMILLE = [
+  {
+    module: "famille",
+    theme: "État civil",
+    titre: "Actes de naissance, de mariage et de décès",
+    reference: "Ordonnance n° 81/02 du 29 juin 1981, modifiée par la loi n° 2011/011 du 6 mai 2011 (à confirmer)",
+    statut: "todo",
+    resume: "Le texte constate juridiquement les naissances, les mariages et les décès. Les actes sont dressés par les centres d'état civil : communes, missions diplomatiques et postes consulaires. Une fois signés, les actes de naissance, de mariage et de décès ne peuvent être modifiés que dans les conditions fixées par la loi.",
+    droits: "Obtenir une copie ou un extrait de son acte. Faire corriger un acte uniquement par la voie prévue par la loi, car un acte signé n'est pas modifiable sur simple demande.",
+    demarches: "S'adresser au centre d'état civil du lieu de naissance ou de résidence. Le décret n° 2013/031 du 13 février 2013 organise le Bureau national de l'état civil (BUNEC). Une loi n° 2024/016 du 23 décembre 2024 sur l'enregistrement des faits d'état civil existe : elle doit être lue avant toute publication. Un avant-projet de Code des personnes et de la famille est mentionné dans une source, mais je n'ai pas trouvé qu'il soit en vigueur.",
+    source: "Journal officiel de la République du Cameroun"
+  },
+  {
+    module: "famille",
+    theme: "État civil",
+    titre: "Déclaration tardive de naissance et jugement supplétif",
+    reference: "Ordonnance n° 81/02 du 29 juin 1981, articles 32 et suivants, modifiés par la loi n° 2011/011 (à confirmer)",
+    statut: "todo",
+    resume: "Une naissance doit être déclarée dans un délai légal (à confirmer). Passé ce délai, les parents disposent d'un délai supplémentaire de soixante jours auprès de l'officier d'état civil du lieu de naissance. Au-delà, la naissance ne peut être enregistrée que sur réquisition du procureur de la République, saisi dans les six mois de la naissance. Sinon, une procédure judiciaire peut être nécessaire.",
+    droits: "Faire enregistrer la naissance dans les délais, ou demander l'enregistrement par la voie judiciaire. Les actes reconstitués suivent les articles 23 et suivants de l'ordonnance (à lire).",
+    demarches: "Consulter le centre d'état civil d'abord. Si un jugement supplétif est nécessaire, saisir le tribunal compétent. Un avocat peut accompagner la procédure.",
+    source: "Ordonnance n° 81/02 telle que modifiée (à confirmer au Journal officiel)"
+  },
+  {
+    module: "famille",
+    theme: "Mariage",
+    titre: "Monogamie, polygamie et nullité du mariage",
+    reference: "Ordonnance n° 81/02 du 29 juin 1981, articles 47, 49 et 63 (à confirmer)",
+    statut: "todo",
+    resume: "Les futurs époux peuvent choisir le régime monogamique ou polygamique, et l'acte de mariage doit mentionner le régime choisi. Est nul d'ordre public le mariage contracté par une personne déjà mariée sous le régime monogamique, tant que ce mariage n'est pas dissous.",
+    droits: "Connaître le régime choisi et sa portée. Faire valoir la nullité d'un mariage contracté en situation de bigamie, qui peut être invoquée même sans opposition préalable (à confirmer).",
+    demarches: "Déposer le dossier de mariage au centre d'état civil avec les pièces exigées. Pour toute situation d'un mariage existant, consulter un juge ou un avocat.",
+    source: "Journal officiel de la République du Cameroun"
+  },
+  {
+    module: "famille",
+    theme: "Divorce",
+    titre: "Fin du mariage et divorce",
+    reference: "Code civil, article 77 (à confirmer)",
+    statut: "todo",
+    resume: "Le mariage prend fin par le décès ou par un divorce légalement prononcé. Selon les commentaires consultés, le droit camerounais ne prévoit pas le divorce par consentement mutuel comme en France : le divorce suppose en principe la faute d'un époux.",
+    droits: "Obtenir un divorce prononcé par le tribunal. Le sort des enfants, des biens et d'une éventuelle pension est fixé par le juge (à confirmer).",
+    demarches: "Saisir le tribunal compétent. Les motifs et la procédure doivent être confirmés avec un avocat.",
+    source: "Code civil (à confirmer)"
+  },
+  {
+    module: "famille",
+    theme: "Filiation",
+    titre: "Reconnaissance d'enfant et désaveu de paternité",
+    reference: "Ordonnance n° 81/02, article 43 ; Code civil, article 316 et suivants (à confirmer)",
+    statut: "todo",
+    resume: "Un enfant né d'un adultère ne peut être reconnu par le père naturel qu'après que le mari a désavoué l'enfant en justice. L'action en reconnaissance d'un enfant né d'un viol est irrecevable. Le mari dispose de délais courts pour contester la paternité.",
+    droits: "Faire établir la filiation. Le délai du mari pour désavouer un enfant est court, d'un ou deux mois selon les cas (à confirmer).",
+    demarches: "Pour une reconnaissance volontaire, s'adresser à l'officier d'état civil. Pour un désaveu ou une contestation, saisir le tribunal du lieu de résidence (à confirmer).",
+    source: "Ordonnance n° 81/02 et Code civil (à confirmer)"
+  },
+  {
+    module: "famille",
+    theme: "Succession",
+    titre: "Succession et égalité entre héritiers",
+    reference: "Ordonnance n° 81/02, article 6 ; arrêt de la Cour suprême n° 45/L du 22 février 1973 (à confirmer)",
+    statut: "todo",
+    resume: "Les conventions particulières ne peuvent pas déroger aux lois d'ordre public. Selon une étude de jurisprudence, la Cour suprême a jugé qu'une coutume excluant les filles de la succession est contraire au principe d'égalité des sexes et ne peut pas s'appliquer.",
+    droits: "Selon les décisions citées, les filles ne peuvent pas être exclues de la succession par une coutume. À confirmer avec le texte et la jurisprudence actuelle.",
+    demarches: "Faire établir l'acte de décès, puis suivre la procédure de dévolution successorale. Consulter un notaire ou un avocat, car la procédure varie selon les biens et la situation.",
+    source: "Ordonnance n° 81/02 et jurisprudence (à confirmer)"
+  }
+];
+FICHES.push(...FICHES_FAMILLE);
+
+const FICHES_TRAVAIL = [
+  {
+    module: "travail",
+    theme: "Contrat de travail",
+    titre: "CDI, CDD et engagement à l'essai",
+    reference: "Loi n° 92/007 du 14 août 1992 portant Code du travail, articles 23 à 28 (à confirmer)",
+    statut: "todo",
+    resume: "Le contrat de travail met l'activité d'un travailleur sous l'autorité d'un employeur, contre rémunération. Il peut être à durée déterminée (CDD) ou indéterminée (CDI). Le CDD ne peut dépasser deux ans et ne peut être renouvelé qu'une fois avec la même entreprise ; au-delà, il devient un CDI. Le CDD de plus de trois mois doit être écrit. L'engagement à l'essai doit être écrit et ne peut dépasser six mois, huit mois pour les cadres.",
+    droits: "Obtenir un contrat écrit dès que le CDD dépasse trois mois. Voir le CDD se transformer en CDI si les relations de travail se poursuivent après le renouvellement. Pour un travailleur étranger, le contrat doit être visé par le ministre du Travail avant le début du travail.",
+    demarches: "Demander le contrat écrit à l'employeur. En cas de litige, saisir l'inspection du travail du lieu de travail (voir la fiche sur les litiges).",
+    source: "Code du travail, texte consulté sur FAOLEX (copie Droit-Afrique) ; à confirmer au Journal officiel"
+  },
+  {
+    module: "travail",
+    theme: "Salaire",
+    titre: "Égalité de salaire, paiement et prescription",
+    reference: "Code du travail, articles 61, 62, 68, 69 et 74 (à confirmer)",
+    statut: "todo",
+    resume: "Le salaire est la rémunération due en vertu du contrat. À travail égal, il doit être le même pour tous, sans distinction d'origine, de sexe, d'âge, de statut ou de confession. Le salaire minimum interprofessionnel garanti (SMIG) est fixé par décret ; son montant n'est pas repris ici et doit être vérifié dans le texte en vigueur. Le salaire est payé en monnaie légale, à intervalles d'un mois au plus, et au plus tard huit jours après la fin du mois de travail.",
+    droits: "Recevoir un bulletin de paie individuel. Réclamer les salaires impayés : l'action se prescrit par trois ans. La mention « solde de tout compte » ne peut pas être opposée au travailleur. Les retenues sur salaire sont strictement limitées par la loi.",
+    demarches: "Réclamer par écrit à l'employeur, puis saisir l'inspection du travail. Conserver tous les bulletins de paie.",
+    source: "Code du travail (copie FAOLEX / Droit-Afrique) ; décret sur le SMIG à vérifier"
+  },
+  {
+    module: "travail",
+    theme: "Durée du travail",
+    titre: "Durée du travail, travail de nuit et repos hebdomadaire",
+    reference: "Code du travail, articles 80, 81 et 88 (à confirmer)",
+    statut: "todo",
+    resume: "Dans les établissements non agricoles, la durée du travail ne peut dépasser quarante heures par semaine. Dans les entreprises agricoles, la base est de 2 400 heures par an, dans la limite de quarante-huit heures par semaine. Le travail de nuit va de 22 h à 6 h. Le repos hebdomadaire est d'au moins vingt-quatre heures consécutives, en principe le dimanche.",
+    droits: "Le repos hebdomadaire ne peut pas être remplacé par une indemnité. Les conditions des heures supplémentaires et de leur majoration sont fixées par décret, qu'il faut consulter avant tout calcul.",
+    demarches: "Signaler à l'inspection du travail tout dépassement régulier de la durée légale.",
+    source: "Code du travail (copie FAOLEX / Droit-Afrique) ; décrets d'application à vérifier"
+  },
+  {
+    module: "travail",
+    theme: "Congés",
+    titre: "Congés payés et permissions pour événements familiaux",
+    reference: "Code du travail, articles 89 à 93 (à confirmer)",
+    statut: "todo",
+    resume: "Le travailleur acquiert un congé payé d'un jour et demi ouvrable par mois de service effectif. Le droit de le prendre s'acquiert après un an de service. La durée augmente pour les moins de dix-huit ans, pour les mères salariées (deux jours ouvrables par enfant de moins de six ans) et avec l'ancienneté (deux jours ouvrables par période de cinq ans). Jusqu'à dix jours par an d'absence payée sont prévus pour des événements familiaux.",
+    droits: "Recevoir l'allocation de congé au plus tard le dernier jour précédant le départ. Une indemnité à la place du congé n'est admise qu'en cas de rupture du contrat avant que le congé ait été pris. Le droit au congé se prescrit par trois ans.",
+    demarches: "Demander le planning des congés à l'employeur par écrit. En cas de rupture, réclamer les congés acquis et non pris.",
+    source: "Code du travail (copie FAOLEX / Droit-Afrique) ; à confirmer"
+  },
+  {
+    module: "travail",
+    theme: "Maternité",
+    titre: "Grossesse, congé de maternité et allaitement",
+    reference: "Code du travail, articles 84 et 85 (à confirmer)",
+    statut: "todo",
+    resume: "La femme enceinte a droit à un congé de maternité de quatorze semaines, qui commence en principe quatre semaines avant la date présumée de l'accouchement. Pendant ce congé, l'employeur ne peut pas rompre son contrat. Une mère peut bénéficier d'une heure de repos par jour pour allaiter pendant quinze mois après la naissance. Pendant le congé, l'indemnité journalière est versée par la Caisse nationale de prévoyance sociale.",
+    droits: "Ne pas être licenciée à cause de la grossesse. Rompre son contrat sans préavis et sans indemnité lorsque la grossesse est médicalement constatée. Ne pas être affectée aux travaux interdits par arrêté.",
+    demarches: "Informer l'employeur avec un certificat médical, puis demander l'indemnité auprès de la Caisse nationale de prévoyance sociale.",
+    source: "Code du travail (copie FAOLEX / Droit-Afrique) ; à confirmer"
+  },
+  {
+    module: "travail",
+    theme: "Rupture du contrat",
+    titre: "Résiliation d'un CDI, préavis et certificat de travail",
+    reference: "Code du travail, articles 34 à 36 et 44 ; arrêté n° 015/MTPS/SG/CJ du 26 mai 1993 sur le préavis (à lire)",
+    statut: "todo",
+    resume: "Un CDI peut être résilié par l'une ou l'autre partie, à condition de respecter un préavis. La résiliation doit être notifiée par écrit, avec le motif. Le préavis court à partir de la notification. Pendant le préavis, le salarié qui cherche un emploi a droit à un jour de liberté par semaine, payé. Une rupture sans préavis, hors faute lourde, oblige la partie fautive à verser une indemnité égale à la rémunération non respectée. À la fin du contrat, l'employeur doit remettre un certificat de travail.",
+    droits: "Recevoir la lettre de notification avec le motif, le préavis ou son indemnité, et le certificat de travail. Ce certificat ne mentionne que les dates d'entrée et de sortie et les emplois occupés.",
+    demarches: "Demander la lettre écrite. La durée du préavis dépend de l'ancienneté et de la catégorie : elle doit être vérifiée dans l'arrêté de 1993, qui n'a pas été lu pour cette fiche.",
+    source: "Code du travail (copie FAOLEX / Droit-Afrique) ; arrêté de 1993 à lire"
+  },
+  {
+    module: "travail",
+    theme: "Licenciement",
+    titre: "Indemnité de licenciement et licenciement abusif",
+    reference: "Code du travail, articles 37 et 39 (à confirmer)",
+    statut: "todo",
+    resume: "Un travailleur ayant au moins deux ans de service continu a droit à une indemnité de licenciement distincte du préavis, sauf en cas de faute lourde. Toute rupture abusive peut donner lieu à des dommages-intérêts. C'est à l'employeur de prouver le motif légitime du licenciement. Les dommages-intérêts ne peuvent être inférieurs à trois mois de salaire ni dépasser un mois de salaire par année d'ancienneté. Un licenciement motivé par les opinions ou l'appartenance syndicale est considéré comme abusif.",
+    droits: "Contester le licenciement devant le tribunal en matière sociale. Le salaire de référence est la moyenne brute mensuelle des douze derniers mois.",
+    demarches: "Saisir l'inspection du travail pour une tentative de conciliation. Si elle échoue, saisir le tribunal. La procédure est gratuite pour le travailleur.",
+    source: "Code du travail (copie FAOLEX / Droit-Afrique) ; à confirmer"
+  },
+  {
+    module: "travail",
+    theme: "Licenciement",
+    titre: "Licenciement pour motif économique",
+    reference: "Code du travail, article 40 (à confirmer)",
+    statut: "todo",
+    resume: "Un licenciement économique n'est possible que s'il résulte de la suppression ou de la transformation d'un emploi, de mutations technologiques ou de difficultés de l'entreprise. L'employeur doit d'abord chercher des solutions avec les délégués du personnel, en présence de l'inspecteur du travail : réduction des horaires, chômage technique, temps partiel. Si les licenciements sont nécessaires, l'ordre tient compte des aptitudes, de l'ancienneté et des charges familiales. Le travailleur licencié bénéficie d'une priorité de réembauche pendant deux ans. La charge de la preuve incombe à l'employeur.",
+    droits: "Recevoir la liste des licenciements envisagés avec les critères retenus. Bénéficier de la priorité de réembauche pendant deux ans.",
+    demarches: "Demander à l'inspection du travail de vérifier la procédure et saisir les délégués du personnel.",
+    source: "Code du travail (copie FAOLEX / Droit-Afrique) ; à confirmer"
+  },
+  {
+    module: "travail",
+    theme: "Syndicats",
+    titre: "Liberté syndicale, délégués du personnel et litiges",
+    reference: "Code du travail, articles 3, 4, 122, 130 et 138 à 140 (à confirmer)",
+    statut: "todo",
+    resume: "Les travailleurs peuvent créer librement des syndicats, sans autorisation préalable, et y adhérer. Toute discrimination liée à l'affiliation syndicale est interdite. Des délégués du personnel sont élus dans les établissements qui occupent au moins vingt travailleurs. Le licenciement d'un délégué nécessite l'autorisation de l'inspecteur du travail, sinon il est nul. Tout litige individuel commence par une tentative de règlement amiable devant l'inspection du travail.",
+    droits: "Ne pas être licencié à cause de son appartenance syndicale ou de ses opinions. Un délégué du personnel bénéficie d'une protection particulière.",
+    demarches: "Saisir l'inspection du travail du lieu de travail. La procédure de règlement des litiges individuels est gratuite.",
+    source: "Code du travail (copie FAOLEX / Droit-Afrique) ; à confirmer"
+  }
+];
+FICHES.push(...FICHES_TRAVAIL);
+
+const FICHES_ECONOMIE = [
+  {
+    module: "economie",
+    theme: "Création d'entreprise",
+    titre: "Créer une entreprise : le CFCE et les formalités",
+    reference: "Instruction n° 004/CAB/PM du 25 mai 2012 (formalités de création) ; Instruction n° 001/CAB/PM du 13 juin 2016 (démarches en ligne) (à confirmer)",
+    statut: "todo",
+    resume: "Les Centres de formalités de création d'entreprises (CFCE) regroupent en un seul lieu les démarches de création. Pour une société, le dossier comprend notamment le formulaire unique du CFCE, la demande d'immatriculation au registre du commerce (RCCM), les statuts, le procès-verbal de nomination des dirigeants et la carte de contribuable. Une procédure en ligne existe depuis 2016.",
+    droits: "Obtenir les documents de création dans un délai réglementaire (à confirmer). Pour une SARL, les statuts sous seing privé peuvent être authentifiés au CFCE, selon le décret n° 2017/0877/PM du 28 février 2017.",
+    demarches: "Se rendre au CFCE de sa ville ou utiliser le guichet en ligne. Préparer l'identité des dirigeants, le capital et les statuts. Les frais et les délais doivent être confirmés au moment du dépôt.",
+    source: "Instructions du Premier ministre (texte officiel à confirmer) ; démarches décrites sur eRegulations"
+  },
+  {
+    module: "economie",
+    theme: "Sociétés",
+    titre: "Formes de sociétés : SARL, SA, SNC et GIE",
+    reference: "Acte uniforme OHADA révisé relatif au droit des sociétés commerciales et du GIE, du 30 janvier 2014 ; loi n° 2016/014 du 14 décembre 2016 sur le capital minimum (à confirmer)",
+    statut: "todo",
+    resume: "Le droit des sociétés est commun aux pays de l'OHADA, dont le Cameroun fait partie. Les formes principales sont la société à responsabilité limitée (SARL), y compris unipersonnelle, la société anonyme (SA), la société en nom collectif (SNC) et le groupement d'intérêt économique (GIE). La loi de 2016 encadre le capital social minimum et le recours au notaire pour la création d'une SARL. Le capital minimum d'une SARL est de 100 000 FCFA, selon l'article 2 de la loi n° 2016/014.",
+    droits: "Choisir la forme juridique adaptée. Les parts d'une SNC ne peuvent être cédées qu'avec le consentement unanime des associés, selon une source universitaire (à confirmer).",
+    demarches: "Consulter un notaire ou un avocat avant de rédiger les statuts. Le montant du capital minimum doit être vérifié dans le texte en vigueur.",
+    source: "Acte uniforme OHADA (texte officiel à consulter) ; loi 2016/014 à vérifier"
+  },
+  {
+    module: "economie",
+    theme: "Droit commercial",
+    titre: "Droit commercial général et bail commercial",
+    reference: "Acte uniforme OHADA relatif au droit commercial général, du 15 décembre 2010 (à confirmer)",
+    statut: "todo",
+    resume: "L'acte uniforme sur le droit commercial général encadre les activités commerciales et les baux commerciaux. Il est distinct du droit du logement : un local commercial n'est pas régi par les mêmes règles qu'un logement. Dans une décision consultée, le bailleur devait respecter un préavis de six mois avant d'agir en expulsion ; cette règle n'est pas générale et doit être vérifiée.",
+    droits: "Le locataire commercial peut demander la fixation du loyer par le juge des référés en cas de désaccord, selon une décision camerounaise citée (à confirmer).",
+    demarches: "Lire le contrat de bail commercial avant signature. En cas de litige sur le loyer ou l'expulsion, consulter un avocat.",
+    source: "Acte uniforme OHADA et jurisprudence (à confirmer)"
+  },
+  {
+    module: "economie",
+    theme: "Fiscalité",
+    titre: "TVA : taux général et exonérations",
+    reference: "Code général des impôts (CGI), notamment l'article 128 sur les exonérations (à confirmer)",
+    statut: "todo",
+    resume: "Le taux général de la TVA est de 19,25 %, soit 17,5 % auxquels s'ajoutent 10 % de centimes additionnels communaux. Le taux zéro s'applique aux exportations. Certaines activités d'intérêt général sont exonérées, comme l'enseignement agréé ou les prestations médicales. La liste complète figure à l'article 128 du CGI.",
+    droits: "Vérifier si une opération est exonérée avant de facturer la TVA. Pour une entreprise assujettie, la TVA est un impot à reverser (à confirmer).",
+    demarches: "Demander conseil à un expert-comptable ou au centre des impôts. Conserver les factures.",
+    source: "Direction générale des impôts (brochure TVA) et arrêté RTS 2026 ; CGI à lire"
+  },
+  {
+    module: "economie",
+    theme: "Fiscalité",
+    titre: "Impôt sur les sociétés (IS)",
+    reference: "Code général des impôts (CGI) ; taux à vérifier dans la loi de finances en vigueur",
+    statut: "todo",
+    resume: "L'impôt sur les sociétés porte sur le résultat fiscal des entreprises. Les sources consultées donnent des taux différents selon la date et la taille de l'entreprise : 33 % pour certaines entreprises, 35 % avec les centimes additionnels pour d'autres. Les pertes fiscales peuvent être reportées en avant pendant quatre ans, mais non reportées en arrière, selon une fiche d'information économique (à confirmer).",
+    droits: "Connaître le taux applicable à son entreprise. Pour les grandes entreprises (chiffre d'affaires supérieur à un milliard de FCFA selon le CGI), des règles particulières peuvent s'appliquer.",
+    demarches: "Confirmer le taux et les acomptes avec la direction générale des impôts ou un expert-comptable.",
+    source: "CGI et loi de finances (à confirmer)"
+  },
+  {
+    module: "economie",
+    theme: "Fiscalité",
+    titre: "Droits d'enregistrement et timbre",
+    reference: "Code général des impôts et Code de l'enregistrement (à confirmer)",
+    statut: "todo",
+    resume: "Certains actes, comme les ventes, les baux ou les cessions, donnent lieu à des droits d'enregistrement, dont les taux varient selon l'opération. Des droits de timbre, d'un montant d'environ 1 000 à 1 500 FCFA selon une fiche consultée, sont aussi exigés pour certains documents. Les taux ne sont pas repris ici faute de texte vérifié.",
+    droits: "Savoir quels droits s'appliquent avant de signer un acte. L'enregistrement est une formalité à faire dans les délais.",
+    demarches: "Demander le montant exact au service de l'enregistrement ou à un notaire avant de signer.",
+    source: "Code général des impôts ; à confirmer"
+  },
+  {
+    module: "economie",
+    theme: "Fiscalité",
+    titre: "Loi de finances 2026 : taxe sur les services numériques",
+    reference: "Loi n° 2025/012 du 17 décembre 2025 portant loi de finances pour l'exercice 2026 (articles 5 ter et 17 quater du CGI, à confirmer)",
+    statut: "todo",
+    resume: "La loi de finances 2026 instaure un impot de 3 % sur les revenus bruts réalisés au Cameroun par des entreprises non résidentes qui dépassent 50 millions de FCFA de rémunérations facturées à des clients camerounais, ou qui comptent plus de 1 000 utilisateurs ou clients dans le pays. Cet impot relève de l'impôt sur les sociétés. La loi a aussi modifié le paiement des acomptes d'impôt sur les sociétés pour les entreprises de télécommunications.",
+    droits: "Savoir si une entreprise étrangère est soumise à ce prélèvement. Les seuils doivent être vérifiés dans le texte.",
+    demarches: "Pour une entreprise concernée, consulter un expert fiscal. Le texte de la loi de finances 2026 doit être lu directement.",
+    source: "Loi de finances 2026 (informations de presse et de cabinets, à confirmer au Journal officiel)"
+  }
+];
+FICHES.push(...FICHES_ECONOMIE);
+
+const FICHES_ENTREPRISE = [
+  {
+    module: "economie",
+    theme: "Création d'entreprise",
+    titre: "Créer une SARL : étapes et pièces",
+    reference: "Loi n° 2016/014 du 14 décembre 2016 (articles 2, 3 et 4) ; décret n° 2017/0877/PM du 28 février 2017 ; Acte uniforme OHADA révisé du 30 janvier 2014 (à confirmer)",
+    statut: "todo",
+    resume: "La SARL a un capital minimum de 100 000 FCFA, divisé en parts sociales dont la valeur nominale ne peut être inférieure à 5 000 FCFA. Le recours au notaire est facultatif pour une SARL unipersonnelle, ou dont le capital ne dépasse pas un million de FCFA. Dans ce cas, les statuts peuvent être rédigés sous seing privé, puis authentifiés au centre de formalités (CFCE), qui doit le faire dans les vingt-quatre heures suivant la demande.",
+    droits: "Choisir entre des statuts notariés et des statuts sous seing privé. Dans les deux cas, toutes les parties doivent reconnaître leur signature devant le notaire ou l'authentification au CFCE. La personnalité morale et la date d'effet de la société sont à confirmer dans l'Acte uniforme.",
+    demarches: "1) Rédiger les statuts, avec un notaire ou sous seing privé. 2) Déposer le capital dans une banque agréée et conserver l'attestation de dépôt. 3) Constituer le dossier au CFCE : formulaire unique de création, statuts, procès-verbal de nomination du gérant, pièces d'identité et actes de naissance des associés et dirigeants, demande d'immatriculation au RCCM. 4) Retirer les documents : immatriculation RCCM, carte de contribuable et statuts enregistrés. Les frais de notaire, les frais d'enregistrement et les timbres doivent être demandés au moment du dépôt.",
+    source: "Textes officiels (à confirmer) ; étapes décrites sur eRegulations"
+  },
+  {
+    module: "economie",
+    theme: "Création d'entreprise",
+    titre: "Créer une entreprise individuelle : étapes et pièces",
+    reference: "Instruction n° 004/CAB/PM du 25 mai 2012 (à confirmer) ; procédure décrite sur eRegulations",
+    statut: "todo",
+    resume: "Le commerçant individuel exerce son activité à son nom. Il s'immatricule au registre du commerce (RCCM), obtient une carte de contribuable et, selon la procédure décrite, un titre de patente, qui est un impôt local.",
+    droits: "Exercer librement une activité commerciale. Le commerçant individuel répond sur l'ensemble de ses biens personnels des dettes de son activité (à confirmer).",
+    demarches: "Préparer une pièce d'identité, un acte de naissance (copie certifiée), un acte de mariage si nécessaire, et un extrait de casier judiciaire. Remplir la déclaration de création au CFCE et la demande d'immatriculation au RCCM. Acheter les timbres fiscaux exigés. Les délais et les montants doivent être confirmés au moment du dépôt.",
+    source: "Procédure décrite sur eRegulations (à confirmer)"
+  }
+];
+FICHES.push(...FICHES_ENTREPRISE);
+
+const FICHES_JUSTICE = [
+  {
+    module: "justice",
+    theme: "Garde à vue",
+    titre: "Garde à vue : durée et prolongations",
+    reference: "Loi n° 2005/007 du 27 juillet 2005 portant Code de procédure pénale, article 119 et 120 (texte anglais UNODC lu ; à confirmer)",
+    statut: "todo",
+    resume: "La garde à vue, appelée ici garde à vue de police, dure au plus quarante-huit heures, renouvelable une fois. Le procureur peut l'autoriser par écrit à se prolonger deux fois encore, avec une motivation à chaque fois. Pour un lieu d'arrestation éloigné du tribunal, le délai s'allonge de vingt-quatre heures par tranche de cinquante kilomètres. La garde à vue ne peut pas être ordonnée le samedi, le dimanche ou un jour férié, sauf pour un flagrant délit ou un crime.",
+    droits: "Connaître les motifs de la suspicion et pouvoir donner son explication. Être informé de la fin de la garde à vue. Une personne qui a un domicile connu ne peut pas être placée en garde à vue, sauf flagrant délit ou indices concordants (article 118).",
+    demarches: "Demander au procès-verbal les heures d'arrivée et de libération. Contacter un avocat et sa famille dès le début. En cas de dépassement des délais, signaler au procureur de la République.",
+    source: "Code de procédure pénale, articles 118 à 126 ; à confirmer au Journal officiel"
+  },
+  {
+    module: "justice",
+    theme: "Garde à vue",
+    titre: "Droits de la personne arrêtée",
+    reference: "Code de procédure pénale, articles 31, 37, 116, 122 et 123 (à confirmer)",
+    statut: "todo",
+    resume: "Au moment de l'arrestation, la personne doit être informée de l'identité de l'agent et du motif de l'arrestation, sauf en cas de flagrant délit. Dès l'ouverture de l'enquête, elle doit être informée de son droit à un avocat et de son droit de garder le silence, sous peine de nullité. Elle a droit à des facilités pour contacter sa famille, obtenir un conseil juridique, préparer sa défense et consulter un médecin. Elle ne peut subir ni violence, ni menace, ni torture, ni pression.",
+    droits: "Recevoir un examen médical à tout moment, et un examen en fin de garde à vue si elle ou sa famille le demande. Le procès-verbal doit mentionner ses heures de repos. Recevoir les visites de son avocat et de sa famille pendant les heures de travail. L'État assure l'alimentation, et la famille peut apporter des vivres.",
+    demarches: "Demander l'examen médical par écrit ou par l'intermédiaire de l'avocat. Signaler toute violence au procureur. Une violation de ces règles peut entraîner la nullité du procès-verbal.",
+    source: "Code de procédure pénale (texte anglais UNODC) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Arrestation",
+    titre: "Contrôle d'identité et arrestation",
+    reference: "Code de procédure pénale, articles 31, 32, 86 et 30 (à confirmer)",
+    statut: "todo",
+    resume: "L'arrestation consiste à appréhender une personne pour la conduire sans délai devant l'autorité compétente. Un officier de police judiciaire peut contrôler l'identité d'une personne suspecte et la retenir jusqu'à vingt-quatre heures. Pour une infraction simple, la personne qui refuse de dire son identité peut être retenue au plus vingt-quatre heures. Aucune violence physique ou psychologique ne doit être exercée.",
+    droits: "Demander l'identité et le motif de l'arrestation. Refuser de se soumettre à un contrôle d'identité hors des cas prévus est à vérifier, car le texte sanctionne ce refus comme une contravention.",
+    demarches: "Noter l'heure, le lieu et les noms des agents. Ne pas signer un document sans l'avoir lu. Contacter un avocat.",
+    source: "Code de procédure pénale (texte anglais UNODC) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Procédure",
+    titre: "Présomption d'innocence et procès pénal",
+    reference: "Code de procédure pénale, articles 8, 9, 142, 170 et 172 (à confirmer)",
+    statut: "todo",
+    resume: "Toute personne soupçonnée est présumée innocente jusqu'à ce que sa culpabilité soit établie à l'issue d'un procès où elle dispose de toutes les garanties de sa défense. Pour un crime, l'instruction préparatoire par un juge d'instruction est obligatoire. Devant ce juge, la personne est informée des charges et peut garder le silence, choisir son avocat, et ce dernier doit être convoqué au moins quarante-huit heures à l'avance.",
+    droits: "Consulter le dossier de l'instruction vingt-quatre heures avant chaque interrogatoire. Contester les actes irréguliers par la nullité. Les nullités absolues peuvent être relevées d'office par le tribunal ; les nullités relatives doivent être soulevées avant le débat.",
+    demarches: "Faire valoir ses droits par l'intermédiaire d'un avocat, et relever les nullités dès le début de la procédure.",
+    source: "Code de procédure pénale (texte anglais UNODC) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Perquisition",
+    titre: "Perquisitions et saisies",
+    reference: "Code de procédure pénale, articles 93 à 99 et 106 (à confirmer)",
+    statut: "todo",
+    resume: "Une perquisition doit en principe être faite avec un mandat, ou en cas de flagrant délit. Elle se fait en présence de l'occupant ou de son représentant, et de deux témoins. Elle est interdite entre dix-huit heures et six heures du matin, sauf autorisation du procureur. Hors mandat, une saisie n'est valable qu'avec le consentement écrit de la personne. Une perquisition chez un avocat doit se faire en présence du bâtonnier ou de son représentant.",
+    droits: "Avoir connaissance de son droit de s'opposer et de fouiller l'agent avant la perquisition. Recevoir un inventaire des objets saisis. Une perquisition irrégulière est nulle, et les objets saisis peuvent être rejetés.",
+    demarches: "Demander la copie du procès-verbal et de l'inventaire. Signaler toute irrégularité à l'avocat.",
+    source: "Code de procédure pénale (texte anglais UNODC) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Prescription",
+    titre: "Délais de prescription des poursuites",
+    reference: "Code de procédure pénale, article 65 (à confirmer)",
+    statut: "todo",
+    resume: "Les poursuites s'éteignent par la prescription après un délai qui dépend de la gravité de l'infraction : trois ans pour un délit, un an pour une contravention. Pour un crime, le délai est fixé par la loi, mais le nombre d'années n'apparaît pas dans le texte consulté. Chaque acte de procédure fait repartir le délai, qui peut aussi être suspendu.",
+    droits: "Invoquer la prescription à tout moment. Le ministre public ou le juge peut la relever d'office, car elle est d'ordre public.",
+    demarches: "Vérifier la date des faits et des actes de procédure avec un avocat.",
+    source: "Code de procédure pénale (texte anglais UNODC) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Plainte",
+    titre: "Plainte, dénonciation et information du procureur",
+    reference: "Code de procédure pénale, articles 135 et 136 (à confirmer)",
+    statut: "todo",
+    resume: "Toute personne qui connaît une infraction peut en informer le procureur ou un officier de police judiciaire, et à défaut une autorité administrative locale. La victime fait une plainte, un tiers fait une information. Ces démarches ne sont soumises à aucun formalisme ni timbre fiscal. Les fonctionnaires qui connaissent un crime ou un délit doivent en informer le procureur.",
+    droits: "Déposer une plainte écrite ou orale sans timbre. Demander une copie de la plainte. Une victime peut demander des dommages-intérêts en même temps que la poursuite pénale.",
+    demarches: "Se rendre au commissariat, à la gendarmerie ou au parquet. Garder le récépissé ou la date du dépôt.",
+    source: "Code de procédure pénale (texte anglais UNODC) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Infractions",
+    titre: "Code pénal : cadre général et diffamation",
+    reference: "Loi n° 2016/007 du 12 juillet 2016 portant Code pénal, article 305 (à confirmer)",
+    statut: "todo",
+    resume: "Le Code pénal de 2016 a remplacé le texte antérieur. Il punit notamment la diffamation, c'est-à-dire l'atteinte à l'honneur ou à la réputation d'autrui par l'imputation de faits que la personne ne peut prouver. Selon une source juridique, la diffamation est punie de six jours à six mois d'emprisonnement et d'une amende de 5 000 à 2 000 000 FCFA, ou de l'une de ces peines seulement.",
+    droits: "La victime peut porter plainte au pénal ou engager une action civile distincte. La diffamation en ligne peut être poursuivie sous le régime de la cybercriminalité.",
+    demarches: "Conserver les preuves (captures d'écran, dates, témoins). Consulter un avocat avant toute plainte ou publication sensible.",
+    source: "Code pénal, article 305 (peines selon une source juridique, à confirmer au Journal officiel)"
+  },
+  {
+    module: "justice",
+    theme: "Cybercriminalité",
+    titre: "Cybersécurité et cybercriminalité",
+    reference: "Loi n° 2010/012 du 21 décembre 2010 relative à la cybersécurité et à la cybercriminalité (à confirmer)",
+    statut: "todo",
+    resume: "Cette loi définit les infractions commises avec un système informatique ou sur internet. Elle figure dans les articles 60 à 89. Elle punit notamment les fausses publications électroniques, selon une source juridique, de six mois à deux ans d'emprisonnement et d'une amende pouvant atteindre dix millions de FCFA (article 78). Elle réprime aussi les contenus pédopornographiques et la séduction en ligne de mineurs (articles 76, 80, 81 et 83).",
+    droits: "Une victime d'infraction en ligne peut porter plainte. Les procédures spéciales de recherche de preuves sont dans les articles 52 à 59.",
+    demarches: "Conserver les preuves numériques et signaler l'infraction à la police ou à la gendarmerie. Un avocat peut aider à qualifier les faits.",
+    source: "Loi n° 2010/012 ; peines selon une source juridique (à confirmer)"
+  },
+  {
+    module: "justice",
+    theme: "Infractions",
+    titre: "Infractions contre les mœurs",
+    reference: "Code pénal, article 347-1 (à confirmer)",
+    statut: "todo",
+    resume: "Selon une source juridique, l'article 347-1 du Code pénal de 2016 punit les relations sexuelles entre personnes de même sexe d'un emprisonnement de six mois à cinq ans et d'une amende de 20 000 à 200 000 FCFA. Ce texte est souvent cité dans les débats sur les droits humains au Cameroun, et son application fait l'objet de critiques d'organisations internationales.",
+    droits: "Le texte doit être lu dans son intégralité avant toute interprétation. Les personnes concernées peuvent consulter un avocat ou une association de défense des droits humains.",
+    demarches: "Consulter un avocat pour toute situation personnelle.",
+    source: "Code pénal, article 347-1 (à confirmer au Journal officiel)"
+  }
+];
+FICHES.push(...FICHES_JUSTICE);
+
+const FICHES_JUSTICE_PLUS = [
+  {
+    module: "justice",
+    theme: "Infractions",
+    titre: "Crime, délit ou contravention : comment l'infraction est classée",
+    reference: "Loi n° 2016/007 du 12 juillet 2016 portant Code pénal, article 21 (texte officiel lu ; à confirmer)",
+    statut: "todo",
+    resume: "Le Code pénal classe les infractions selon la peine principale. Un crime est puni de mort ou d'une peine de prison dont le maximum dépasse dix ans. Un délit est puni d'une prison supérieure à dix jours et ne dépassant pas dix ans, ou d'une amende dont le maximum dépasse 25 000 FCFA. Une contravention est punie d'au plus dix jours de prison ou d'une amende d'au plus 25 000 FCFA.",
+    droits: "La classification détermine le tribunal compétent, les délais de prescription et la procédure applicable. La qualification peut changer si une circonstance atténuante ou une excuse est admise.",
+    demarches: "Demander au avocat la qualification exacte des faits avant de répondre à une convocation.",
+    source: "Code pénal, article 21 (texte officiel lu sur WIPO Lex)"
+  },
+  {
+    module: "justice",
+    theme: "Peines",
+    titre: "Peines principales, sursis et peines alternatives",
+    reference: "Loi n° 2016/007, articles 18, 18-1, 26, 26-1, 54, 55 et 22 (texte officiel lu ; à confirmer)",
+    statut: "todo",
+    resume: "Les peines principales sont la peine de mort, l'emprisonnement et l'amende pour les personnes physiques. Pour les personnes morales, il s'agit de la dissolution, de la fermeture et de l'amende. Le Code prévoit aussi le travail d'intérêt général, de deux cents à deux cent quarante heures, et la sanction-réparation pour les délits punis de moins de deux ans. Le sursis simple peut être accordé pour trois à cinq ans, et le sursis avec probation pour une peine d'au moins six mois. La peine de mort ne peut être exécutée qu'après la décision du Président sur le recours en grâce.",
+    droits: "Demander l'application d'une peine alternative, avec le consentement de la personne poursuivie. Demander un sursis lors du jugement. Les personnes condamnées pour certaines infractions d'armes ou d'infractions sexuelles sont exclues des peines alternatives.",
+    demarches: "Préparer le dossier avec l'avocat avant l'audience : justificatifs de situation, réparation éventuelle du préjudice, propositions de peine alternative.",
+    source: "Code pénal, articles cités (texte officiel lu) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Outrage",
+    titre: "Outrage, injure et diffamation publique",
+    reference: "Loi n° 2016/007, articles 152 à 154 (texte officiel lu) et article 305 (source secondaire) ; à confirmer",
+    statut: "todo",
+    resume: "La diffamation, l'injure ou la menace faites dans un lieu public ou par tout moyen destiné au public sont qualifiées d'outrages. L'action publique se prescrit après quatre mois révolus. L'outrage au Président de la République est puni de un à cinq ans de prison et d'une amende de 20 000 à 20 000 000 FCFA. L'outrage aux corps constitués et aux fonctionnaires est puni de trois mois à trois ans et d'une amende de un à deux millions de FCFA. Pour l'outrage au Président, la vérité du fait diffamatoire ne peut en aucun cas être rapportée.",
+    droits: "Connaître les exceptions prévues à l'article 306 du Code pénal, qui n'ont pas été lues pour cette fiche. Une diffamation peut aussi donner lieu à une action civile en dommages-intérêts.",
+    demarches: "Pour une publication ou un message critique envers une autorité, consulter un avocat avant de publier. Conserver les preuves des propos attribués.",
+    source: "Code pénal, articles 152 à 154 (texte officiel lu) ; article 305 à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Liberté d'expression",
+    titre: "Propagation de fausses nouvelles",
+    reference: "Loi n° 2016/007, article 113 (texte officiel lu ; à confirmer)",
+    statut: "todo",
+    resume: "Celui qui émet ou propage des nouvelles mensongères susceptibles de nuire aux autorités publiques ou à la cohésion nationale est puni de trois mois à trois ans de prison et d'une amende de 100 000 à 2 000 000 FCFA. Le texte ne définit pas précisément ce qu'est une nouvelle susceptible de nuire, ce qui laisse une large appréciation au juge.",
+    droits: "Le caractère mensonger et le risque de nuisance doivent être établis par l'accusation. Les débats sur ce texte sont fréquents dans les organisations de défense des libertés.",
+    demarches: "Vérifier une information avant de la partager. En cas de poursuite, consulter un avocat sans délai.",
+    source: "Code pénal, article 113 (texte officiel lu) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Mineurs",
+    titre: "Responsabilité pénale des mineurs",
+    reference: "Loi n° 2016/007, article 80 (texte officiel lu ; à confirmer)",
+    statut: "todo",
+    resume: "Le mineur de moins de dix ans n'est pas pénalement responsable. De dix à quatorze ans, il ne peut faire l'objet que de mesures spéciales prévues par la loi. De quatorze à dix-huit ans, il est pénalement responsable, mais bénéficie d'une excuse atténuante. L'âge se calcule à la date de l'infraction. Le mineur de moins de dix-huit ans est séparé des détenus majeurs.",
+    droits: "Faire valoir l'excuse atténuante. Le mineur doit être jugé selon les règles qui le concernent, et les parents ou le tuteur peuvent être tenus d'un engagement de bonne conduite.",
+    demarches: "Prévenir immédiatement un avocat et les parents ou le représentant légal. Vérifier la date de naissance du mineur.",
+    source: "Code pénal, articles 29, 48 et 80 (texte officiel lu) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Responsabilité",
+    titre: "Causes qui suppriment ou atténuent la responsabilité",
+    reference: "Loi n° 2016/007, articles 77 à 86 (texte officiel lu ; à confirmer)",
+    statut: "todo",
+    resume: "Ne sont pas pénalement responsables le cas fortuit, la contrainte matérielle irrésistible, la maladie mentale qui a aboli la volonté ou la conscience du caractère répréhensible de l'acte, l'ordre légitime d'une autorité, et l'acte commandé par la légitime défense ou par l'état de nécessité. La légitime défense doit être proportionnée à la gravité de l'atteinte. La provocation et la menace peuvent aussi conduire à une excuse atténuante.",
+    droits: "Invoquer ces causes dès l'enquête. Les preuves (témoins, certificats médicaux, proportionnalité de la riposte) doivent être rassemblées rapidement.",
+    demarches: "Conserver les témoignages, les certificats médicaux et les preuves de l'agression. Consulter un avocat dès l'arrestation.",
+    source: "Code pénal, articles 77 à 86 (texte officiel lu) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Entreprises",
+    titre: "Responsabilité pénale des personnes morales",
+    reference: "Loi n° 2016/007, articles 25-1 à 25-3 et 74-1 (texte officiel lu ; à confirmer)",
+    statut: "todo",
+    resume: "Une entreprise peut être pénalement responsable des infractions commises pour son compte par ses organes ou représentants, sans que cela exclue la responsabilité de la personne physique. L'État et ses démembrements ne sont pas concernés. Pour une entreprise, l'amende peut atteindre cinq fois le maximum prévu pour une personne physique. Peuvent aussi être prononcées la dissolution, la fermeture temporaire ou définitive, et la mise sous surveillance judiciaire.",
+    droits: "Le dirigeant et l'entreprise peuvent être poursuivis ensemble. La fermeture temporaire ne peut pas excéder cinq ans.",
+    demarches: "Pour une entreprise poursuivie, consulter un avocat spécialisé et vérifier les pouvoirs des dirigeants.",
+    source: "Code pénal, articles 25-1 à 25-3 et 74-1 (texte officiel lu) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Récidive",
+    titre: "Récidive : quand la peine est aggravée",
+    reference: "Loi n° 2016/007, article 88 (texte officiel lu ; à confirmer)",
+    statut: "todo",
+    resume: "Est en récidive celui qui, après une condamnation définitive pour crime ou délit, commet une nouvelle infraction de même niveau dans un délai qui court jusqu'à cinq ans après l'exécution de la peine. Pour une contravention, le délai est de douze mois. En cas de récidive, le maximum de la peine est doublé. Une qualité de fonctionnaire chargé de prévenir ou réprimer les infractions peut aussi doubler le maximum.",
+    droits: "Contester la récidive si la condamnation précédente n'était pas définitive ou si le délai est dépassé.",
+    demarches: "Vérifier le casier judiciaire et les dates des condamnations avec l'avocat.",
+    source: "Code pénal, articles 88 et 89 (texte officiel lu) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Corruption",
+    titre: "Corruption active et passive",
+    reference: "Loi n° 2016/007, articles 134, 134-1, 134-2 et 135 (texte officiel lu ; à confirmer)",
+    statut: "todo",
+    resume: "Le fonctionnaire ou agent public qui sollicite ou reçoit un avantage pour faire ou ne pas faire un acte de sa fonction est puni de cinq à dix ans de prison et d'une amende de 200 000 à 2 000 000 FCFA. Celui qui offre l'avantage, ou qui y cède, est puni des mêmes peines. Le texte exempte de poursuites la personne sollicitée qui signale les faits aux autorités judiciaires. La prise d'intérêt d'un agent public dans un acte qu'il contrôle est aussi punie.",
+    droits: "Signaler les faits à la justice pour bénéficier de l'exemption prévue à l'article 134-2.",
+    demarches: "Conserver tout élément de preuve et consulter un avocat avant de faire une déclaration.",
+    source: "Code pénal, articles 134 à 135 (texte officiel lu) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Élections",
+    titre: "Fraudes et infractions électorales",
+    reference: "Loi n° 2016/007, articles 122, 123, 123-1, 123-2 et 123-4 (texte officiel lu ; à confirmer)",
+    statut: "todo",
+    resume: "Sont punis de trois mois à deux ans de prison et d'une amende de 50 000 à 500 000 FCFA l'inscription frauduleuse sur les listes électorales, le vote multiple, la falsification des bulletins et l'altération des résultats. L'entrée dans un bureau de vote avec une arme est punie de dix jours à deux mois de prison. Toute activité politique est interdite dans les établissements publics et scolaires en période électorale. Hors flagrant délit, aucune poursuite contre un candidat ne peut être engagée avant la proclamation des résultats.",
+    droits: "Un candidat ne peut pas être poursuivi pour ces infractions avant la proclamation des résultats, sauf flagrant délit.",
+    demarches: "Signaler les fraudes à l'autorité compétente et conserver les preuves. Pour un litige électoral, consulter un avocat.",
+    source: "Code pénal, articles 122 à 123-4 (texte officiel lu) ; à confirmer"
+  }
+];
+FICHES.push(...FICHES_JUSTICE_PLUS);
+
+const FICHES_CYBER = [
+  {
+    module: "justice",
+    theme: "Cybercriminalité",
+    titre: "Accès illicite à un système informatique",
+    reference: "Loi n° 2010/012 du 21 décembre 2010, articles 65 et 68 (texte officiel cité par le Conseil de l'Europe ; à confirmer)",
+    statut: "todo",
+    resume: "L'accès sans droit à un réseau, un système d'information ou un équipement terminal est puni de cinq à dix ans de prison et d'une amende de cinq à dix millions de FCFA. Le maintien frauduleux dans un système, ou l'accès en violation des mesures de sécurité, est puni de cinq à dix ans et d'une amende de dix à cinquante millions de FCFA. Les peines sont doublées si l'accès porte atteinte à l'intégrité ou à la disponibilité du système. Permettre l'accès par défi intellectuel est aussi puni.",
+    droits: "Une personne accusée peut contester l'absence de droit ou d'autorisation, et l'intention de commettre l'infraction.",
+    demarches: "Ne pas tester la sécurité d'un système sans autorisation écrite. En cas d'intrusion subie, conserver les journaux et porter plainte.",
+    source: "Loi n° 2010/012, articles 65 et 68 (cités dans le profil du Conseil de l'Europe, juin 2022)"
+  },
+  {
+    module: "justice",
+    theme: "Cybercriminalité",
+    titre: "Interception, altération et suppression de données",
+    reference: "Loi n° 2010/012, articles 65, 71 et 72 (à confirmer)",
+    statut: "todo",
+    resume: "L'interception sans droit de données par des moyens techniques est punie de cinq à dix ans de prison et d'une amende de cinq à dix millions de FCFA. Introduire, modifier ou supprimer des données sans droit pour nuire est puni de deux à cinq ans et d'une amende de un à vingt-cinq millions de FCFA. Le fait de modifier des données dans le but d'obtenir un avantage économique et de causer un préjudice est puni des mêmes peines que l'accès illicite.",
+    droits: "La victime peut demander des dommages-intérêts, en plus des poursuites pénales.",
+    demarches: "Conserver les fichiers, journaux et captures d'écran, avec leur date. Signaler sans attendre à la police ou à la gendarmerie.",
+    source: "Loi n° 2010/012, articles 65, 71 et 72 (cités par le Conseil de l'Europe) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Cybercriminalité",
+    titre: "Perturbation d'un réseau ou d'un système",
+    reference: "Loi n° 2010/012, articles 66, 67 et 86 (à confirmer)",
+    statut: "todo",
+    resume: "Provoquer une perturbation grave ou une interruption d'un réseau de communications électroniques ou d'un système d'information est puni de deux à cinq ans de prison et d'une amende de un à deux millions de FCFA. L'usage d'un logiciel trompeur ou indésirable, installé sur le terminal d'un utilisateur sans l'en informer, est puni des mêmes peines. Les auteurs encourent aussi la confiscation et une interdiction d'exercer d'au moins cinq ans.",
+    droits: "Distinguer une perturbation volontaire d'une panne. La preuve de l'intention est à la charge de l'accusation.",
+    demarches: "Pour un professionnel, mettre en place des procédures internes et consulter un avocat spécialisé en cas de doute.",
+    source: "Loi n° 2010/012, articles 66, 67 et 86 (cités par le Conseil de l'Europe) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Cybercriminalité",
+    titre: "Fraude informatique et cartes de paiement",
+    reference: "Loi n° 2010/012, articles 72, 73 et 86 (à confirmer)",
+    statut: "todo",
+    resume: "Modifier ou effacer des données électroniques, sans droit et pour obtenir un profit, afin de causer un préjudice à autrui, est puni de deux à cinq ans de prison et d'une amende de un à vingt-cinq millions de FCFA. Falsifier ou utiliser sciemment une carte de paiement, de crédit ou de retrait falsifiée est puni de deux à dix ans de prison et d'une amende de vingt-cinq à cinquante millions de FCFA.",
+    droits: "Demander le blocage de la carte et le signalement à la banque. La victime peut se constituer partie civile.",
+    demarches: "Faire opposition immédiatement auprès de la banque, puis porter plainte avec les relevés et les messages reçus.",
+    source: "Loi n° 2010/012, articles 72 à 73 (cités par le Conseil de l'Europe) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Mineurs",
+    titre: "Protection des mineurs en ligne : images pédopornographiques et séduction",
+    reference: "Loi n° 2010/012, articles 76, 80, 81 et 82 (à confirmer)",
+    statut: "todo",
+    resume: "Produire, diffuser, offrir, détenir ou se procurer des images pédopornographiques par voie électronique est puni, selon les cas, de un à dix ans de prison et d'une amende de 5 000 000 à 10 000 000 FCFA. Les peines sont doublées lorsque le contenu est diffusé au public par un réseau. Les propositions sexuelles faites par un majeur à un mineur de moins de quinze ans, par voie électronique, sont également punies. Un outrage à la pudeur sur un mineur de moins de quinze ans par voie électronique est puni du double.",
+    droits: "Un mineur victime doit être entendu dans des conditions adaptées. Les parents ou le représentant légal peuvent porter plainte.",
+    demarches: "Ne pas conserver, transférer ni publier de telles images, même pour les signaler : les signaler à la police ou à la gendarmerie.",
+    source: "Loi n° 2010/012, articles 76 à 82 (cités par le Conseil de l'Europe) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Vie privée",
+    titre: "Conservation des données de connexion et vie privée",
+    reference: "Loi n° 2010/012, articles 25, 41 et 49 à 51 (à confirmer)",
+    statut: "todo",
+    resume: "Toute personne a droit au respect de sa vie privée, et le juge peut ordonner des mesures conservatoires pour faire cesser une atteinte. Les opérateurs et fournisseurs de services de communications électroniques doivent conserver les données de connexion et de trafic pendant dix ans. Ils installent des mécanismes de surveillance du trafic, dont les données peuvent servir aux enquêtes. Pour les crimes et délits prévus par la loi, un officier de police judiciaire peut intercepter, enregistrer ou transcrire des communications électroniques.",
+    droits: "Demander la cessation d'une atteinte à sa vie privée par le juge. Les opérateurs engagent leur responsabilité si l'utilisation des données porte atteinte aux libertés des usagers.",
+    demarches: "Demander à l'opérateur les informations personnelles conservées. En cas d'atteinte, saisir le juge sans attendre.",
+    source: "Loi n° 2010/012, articles 25, 41 et 49 à 51 (cités par le Conseil de l'Europe) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Preuves numériques",
+    titre: "Perquisition, saisie et preuves numériques",
+    reference: "Loi n° 2010/012, articles 53 à 55 (à confirmer)",
+    statut: "todo",
+    resume: "Les perquisitions en matière de cybercriminalité peuvent porter sur des supports physiques ou sur des copies faites en présence des personnes qui assistent à la perquisition. Seuls les éléments utiles à la manifestation de la vérité sont gardés sous scellé, sur accord du procureur. Les personnes présentes peuvent être requises de fournir des renseignements. Lorsque les données sont chiffrées, le procureur ou le juge peut exiger la clé de déchiffrement.",
+    droits: "Demander la présence d'un témoin pendant la perquisition, et obtenir copie de la liste des objets saisis. Une copie peut être détruite sur instruction du procureur pour des raisons de sécurité.",
+    demarches: "Demander à l'avocat de vérifier le procès-verbal et l'inventaire. Ne pas communiquer de mot de passe sans avis juridique, car la loi prévoit l'obligation de fournir la clé de déchiffrement dans certains cas.",
+    source: "Loi n° 2010/012, articles 53 à 55 (cités par le Conseil de l'Europe) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Entreprises",
+    titre: "Responsabilité des personnes morales en cybercriminalité",
+    reference: "Loi n° 2010/012, article 64 (à confirmer)",
+    statut: "todo",
+    resume: "Une personne morale est pénalement responsable des infractions commises pour son compte par ses organes dirigeants. Cette responsabilité n'exclut pas celle des personnes physiques. L'amende peut aller de cinq à cinquante millions de FCFA. Peuvent aussi être prononcées la dissolution, l'interdiction d'exercer, la fermeture, l'exclusion des marchés publics pour cinq ans au moins, et la publication de la décision.",
+    droits: "Un dirigeant peut être poursuivi en son nom propre. Une entreprise doit vérifier ses obligations de contrôle interne.",
+    demarches: "Consulter un avocat spécialisé en droit numérique avant toute décision liée à un incident de sécurité.",
+    source: "Loi n° 2010/012, article 64 (cité par le Conseil de l'Europe) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Propriété intellectuelle",
+    titre: "Contrefaçon numérique et droit d'auteur",
+    reference: "Loi n° 2010/012, article 10 ; loi n° 2000/011 du 19 décembre 2000 relative au droit d'auteur, articles 80 à 82 (à confirmer)",
+    statut: "todo",
+    resume: "La contrefaçon d'une œuvre, par reproduction, représentation ou diffusion sans autorisation, est punie de cinq à dix ans de prison et d'une amende de 500 000 à 10 000 000 FCFA, lorsqu'elle est commise à l'échelle commerciale au moyen d'un système informatique. Les peines sont doublées si l'auteur est le cocontractant du titulaire du droit. La neutralisation des mesures techniques de protection est aussi interdite.",
+    droits: "L'auteur ou le titulaire des droits peut demander des dommages-intérêts et la cessation de l'atteinte.",
+    demarches: "Vérifier les droits avant de publier ou de partager une œuvre protégée. Pour une utilisation commerciale, obtenir une autorisation écrite.",
+    source: "Loi n° 2010/012, article 10 ; loi n° 2000/011, articles 80 à 82 (cités par le Conseil de l'Europe) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Cybercriminalité",
+    titre: "Ce qui n'a pas encore été vérifié dans la loi de 2010",
+    reference: "Loi n° 2010/012 (articles 60 à 89 au total) ; à confirmer",
+    statut: "todo",
+    resume: "Les articles 60 à 63, 74 à 75, 77 à 78, 83 et 84 n'ont pas été lus dans le texte complet. L'article 78, qui vise les fausses publications électroniques, n'est pas repris ici faute de texte vérifié ; une source secondaire le mentionne avec une peine de six mois à deux ans. Une lecture intégrale est indispensable avant toute mise en garde sur ces points.",
+    droits: "Ne pas se fier à cette fiche pour les infractions non listées ici.",
+    demarches: "Demander au greffe ou au ministère de la justice le texte à jour de la loi de 2010.",
+    source: "Loi n° 2010/012 (texte officiel à consulter)"
+  }
+];
+FICHES.push(...FICHES_CYBER);
+
+const FICHES_EDU_SANTE = [
+  {
+    module: "education",
+    theme: "Éducation",
+    titre: "Droit à l'éducation et enseignement primaire obligatoire",
+    reference: "Loi n° 98/004 du 14 avril 1998 d'orientation de l'éducation, articles 2, 6, 7 et 9 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'État assure l'éducation et garantit à l'enfant le droit à l'éducation, avec l'égalité des chances d'accès sans discrimination de sexe, d'opinion, de religion, d'origine sociale, culturelle, linguistique ou géographique. L'enseignement primaire est obligatoire. L'éducation est déclarée grande priorité nationale, assurée par l'État avec le concours d'acteurs privés.",
+    droits: "Exiger une place pour l'enfant dans l'école publique la plus proche, sans discrimination. Demander à l'État l'application de l'obligation scolaire primaire (la loi ne fixe pas de sanction précise dans le texte lu).",
+    demarches: "S'adresser à l'école ou à l'inspection de l'enseignement de la circonscription. En cas de refus discriminatoire, saisir l'inspection ou le délégué départemental.",
+    source: "Loi n° 98/004, articles 2, 6, 7 et 9 ; texte officiel à confirmer au Journal officiel"
+  },
+  {
+    module: "education",
+    theme: "Éducation",
+    titre: "Gratuité de l'enseignement primaire public",
+    reference: "Loi n° 98/004 du 14 avril 1998 ; mise en œuvre de la gratuité annoncée pour 2000/2001 (source universitaire, à confirmer)",
+    statut: "todo",
+    resume: "La loi de 1998 pose le principe de la gratuité du service public de l'éducation. La gratuité de l'enseignement primaire public a été annoncée pour l'année scolaire 2000/2001. Des études universitaires montrent que sa mise en œuvre a été difficile et que des frais restent à la charge des familles dans certaines localités.",
+    droits: "Ne pas payer de frais de scolarité à l'école primaire publique. Les contributions demandées doivent être justifiées et étre distinguées des frais officiels.",
+    demarches: "Demander par écrit au chef d'établissement le détail des sommes demandées et conserver les reçus. En cas de litige, saisir l'inspection.",
+    source: "Loi n° 98/004, article 2 et principes généraux ; à confirmer par les textes d'application"
+  },
+  {
+    module: "education",
+    theme: "Éducation",
+    titre: "Structure du système éducatif : deux sous-systèmes",
+    reference: "Loi n° 98/004, articles 15 à 18 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Le système éducatif comprend deux sous-systèmes, l'un anglophone et l'autre francophone, qui coexistent en gardant leurs méthodes d'évaluation. Chacun comprend un enseignement maternel de deux ans, un primaire de six ans, un secondaire de sept ans, un post-primaire de deux ans et un normal de deux à trois ans. Le secondaire comporte un premier cycle de cinq ans et un second cycle de deux ans. Le passage au second cycle exige le diplôme de fin de premier cycle.",
+    droits: "Connaître les diplômes délivrés à chaque étape : fin du primaire, fin du premier cycle, fin du second cycle, post-primaire et enseignement normal.",
+    demarches: "Pour un changement de sous-système ou une équivalence, s'adresser au ministère de tutelle ; les modalités sont fixées par voie réglementaire.",
+    source: "Loi n° 98/004, articles 15 à 18 ; à confirmer"
+  },
+  {
+    module: "education",
+    theme: "Établissements",
+    titre: "Établissements privés d'enseignement",
+    reference: "Loi n° 98/004, article 24 ; régime de l'enseignement privé par une loi particulière (à confirmer)",
+    statut: "todo",
+    resume: "Les établissements privés concourent aux missions de l'éducation. Ils peuvent être libres ou sous contrat. Leur régime est fixé par une loi particulière : une source cite une loi de 1987 et un décret de 1990, à vérifier.",
+    droits: "Vérifier que l'établissement est autorisé et, s'il est sous contrat, les conditions de prise en charge.",
+    demarches: "Demander l'autorisation d'ouverture ou l'agrément à l'autorité compétente et conserver les documents de l'établissement.",
+    source: "Loi n° 98/004, article 24 ; textes sur l'enseignement privé à confirmer"
+  },
+  {
+    module: "education",
+    theme: "Élèves",
+    titre: "Droits et protection des élèves",
+    reference: "Loi n° 98/004, articles 34 à 36 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'élève a droit aux enseignements prescrits par les programmes, dans le respect de sa liberté d'expression, de pensée, de conscience et d'information. L'intégrité physique et morale des élèves est garantie : les sanctions corporelles, les violences, les discriminations, et la vente ou la consommation d'alcool, de tabac et de drogue sont interdites. Les élèves doivent respecter les textes et le règlement intérieur de leur établissement.",
+    droits: "Signaler toute violence, sanction corporelle ou discrimination à la direction, à l'inspection ou à la police. Les parents peuvent faire valoir ces droits.",
+    demarches: "Noter les faits avec la date et les témoins, puis les signaler par écrit à la direction et à l'inspection.",
+    source: "Loi n° 98/004, articles 34 à 36 ; à confirmer"
+  },
+  {
+    module: "education",
+    theme: "Enseignants",
+    titre: "Statut et obligations des enseignants",
+    reference: "Loi n° 98/004, articles 37 à 39 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'enseignant est le principal garant de la qualité de l'éducation. Il a droit, dans la limite des moyens disponibles, à des conditions de vie convenables et à une formation initiale et continue. L'État garantit sa protection et sa dignité. Il jouit d'une liberté de pensée et d'expression dans le cadre des franchises académiques, dans le respect de la liberté de conscience des élèves. Son statut particulier est fixé par décret.",
+    droits: "Recevoir une formation continue, une protection de l'État et les conditions prévues par le statut. Le statut détaillé n'a pas été lu pour cette fiche.",
+    demarches: "Pour un litige professionnel, saisir la hiérarchie puis les instances compétentes ; consulter un syndicat ou un avocat.",
+    source: "Loi n° 98/004, articles 37 à 39 ; statut par décret à consulter"
+  },
+  {
+    module: "education",
+    theme: "Établissements",
+    titre: "Ordre et sécurité dans les établissements scolaires",
+    reference: "Loi n° 98/004, articles 27 et 28 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'enceinte d'un établissement scolaire est inviolable. Les chefs d'établissement sont responsables du maintien de l'ordre, et les forces de l'ordre n'interviennent que sur réquisition expresse du chef d'établissement. Les débits de boissons, salles de jeux, salles de cinéma et commerces de tabac sont interdits dans l'enceinte ou la périphérie des établissements scolaires.",
+    droits: "Savoir que la police ne peut pas entrer dans l'école sans réquisition du chef d'établissement, sauf défaillance de celui-ci.",
+    demarches: "Pour une intervention, demander la réquisition écrite du chef d'établissement.",
+    source: "Loi n° 98/004, articles 27 et 28 ; à confirmer"
+  },
+  {
+    module: "education",
+    theme: "Enseignement supérieur",
+    titre: "Enseignement supérieur : loi d'orientation de 2001",
+    reference: "Loi n° 005 du 16 avril 2001 portant orientation de l'enseignement supérieur (texte non lu)",
+    statut: "todo",
+    resume: "La loi de 2001 fixe les orientations fondamentales de l'enseignement supérieur et ses règles générales d'organisation, de fonctionnement, de gestion et de financement. Son contenu détaillé n'a pas été lu pour cette fiche.",
+    droits: "À compléter après lecture du texte.",
+    demarches: "S'adresser à l'université ou au ministère de l'Enseignement supérieur.",
+    source: "Loi n° 005 du 16 avril 2001 (à lire)"
+  },
+  {
+    module: "sante",
+    theme: "Santé",
+    titre: "Cadre général de la santé : loi-cadre de 1996",
+    reference: "Loi n° 96/03 du 4 janvier 1996 portant loi-cadre dans le domaine de la santé (texte non lu)",
+    statut: "todo",
+    resume: "La loi-cadre de 1996 établit le cadre général de l'action de l'État dans le domaine de la santé. Son contenu détaillé n'a pas été lu pour cette fiche : les droits des patients, les obligations des établissements et les modalités de prise en charge doivent être vérifiés dans le texte.",
+    droits: "À compléter après lecture du texte.",
+    demarches: "S'adresser à l'établissement de santé ou à la délégation régionale de la santé publique.",
+    source: "Loi n° 96/03 (texte à lire)"
+  },
+  {
+    module: "sante",
+    theme: "Assurance",
+    titre: "Assurance maladie : une couverture encore réduite",
+    reference: "Textes sur la protection sociale et la santé (à confirmer) ; enquête Afrobarometer 2024",
+    statut: "todo",
+    resume: "Selon une enquête d'Afrobarometer publiée en 2024, seul un Camerounais sur onze déclare avoir une couverture maladie. Presque la moitié de ceux qui en ont une disposent d'une assurance privée. Les principales raisons de l'absence de couverture sont le coût et la méconnaissance du dispositif.",
+    droits: "Connaître les régimes existants : fonction publique, assurance privée, mutuelles communautaires et régime national. Les conditions d'accès doivent être vérifiées auprès de chaque organisme.",
+    demarches: "Se renseigner auprès de son employeur, de la CNPS pour les salariés, ou de sa mutuelle.",
+    source: "Afrobarometer, dépêche n° 922 (décembre 2024) ; textes à confirmer"
+  },
+  {
+    module: "sante",
+    theme: "Travail",
+    titre: "Santé et médecine du travail",
+    reference: "Code du travail (loi n° 92/007), articles 98 à 103 et 100 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Toute entreprise doit organiser un service médical et sanitaire au profit de ses travailleurs. Tout salarié doit passer un examen médical avant son embauche, puis faire l'objet d'une surveillance médicale tout au long de sa carrière. En cas de maladie, l'employeur doit fournir les soins, dans la limite des moyens fixés par arrêté, aux travailleurs logés par lui et à leur famille.",
+    droits: "Demander l'examen médical d'embauche et le suivi. Un accident du travail doit être déclaré dans les délais fixés par les textes (à confirmer).",
+    demarches: "Signaler les conditions dangereuses à l'inspection du travail, qui peut saisir la commission de santé et de sécurité au travail.",
+    source: "Code du travail, articles 98 à 103 ; à confirmer"
+  },
+  {
+    module: "sante",
+    theme: "Médecine traditionnelle",
+    titre: "Médecine traditionnelle : une loi de 2024",
+    reference: "Loi n° 2024/018 du 23 décembre 2024 portant exercice et organisation de la médecine traditionnelle (texte non lu)",
+    statut: "todo",
+    resume: "Selon la presse, cette loi reconnaît la médecine traditionnelle comme partie intégrante du système de santé et organise son exercice. Le détail des conditions d'exercice, des contrôles et des sanctions n'a pas été lu pour cette fiche.",
+    droits: "À compléter après lecture du texte.",
+    demarches: "Pour exercer, vérifier les conditions d'agrément ; pour un traitement, consulter un professionnel de santé reconnu.",
+    source: "Loi n° 2024/018 (à lire)"
+  }
+];
+FICHES.push(...FICHES_EDU_SANTE);
+
+const FICHES_PLUS_EDU_SANTE = [
+  {
+    module: "education",
+    theme: "Éducation",
+    titre: "Objectifs de l'éducation : ce que l'école doit former",
+    reference: "Loi n° 98/004 du 14 avril 1998, articles 4 et 5 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'éducation a pour mission la formation de l'enfant pour son épanouissement intellectuel, physique, civique et moral et son insertion dans la société. La loi fixe neuf objectifs : des citoyens enracinés dans leur culture mais ouverts au monde, les valeurs d'honneur, d'honnêteté et de discipline, l'éducation à la vie familiale, la promotion des langues nationales, l'initiation à la démocratie et aux droits de l'homme, l'goût de l'effort, la créativité et l'esprit d'entreprise, la formation physique, sportive et culturelle, et la promotion de l'hygiène et de l'éducation à la santé.",
+    droits: "Ces objectifs servent de référence pour les programmes scolaires. Un parent peut demander que l'école respecte ces objectifs, notamment la lutte contre toute forme de discrimination.",
+    demarches: "Pour une question sur un programme, s'adresser à l'établissement puis à l'inspection de l'enseignement.",
+    source: "Loi n° 98/004, articles 4 et 5 ; à confirmer"
+  },
+  {
+    module: "education",
+    theme: "Éducation",
+    titre: "Bilinguisme et langues nationales",
+    reference: "Loi n° 98/004, articles 3, 5 (4), 11, 15 à 17 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'État consacre le bilinguisme à tous les niveaux d'enseignement, comme facteur d'unité et d'intégration nationales. La promotion des langues nationales fait partie des objectifs, et l'État veille à leur enseignement. Le système est organisé en deux sous-systèmes, anglophone et francophone, qui gardent chacun leurs méthodes d'évaluation et leurs certifications.",
+    droits: "Un élève peut suivre sa scolarité dans l'un des deux sous-systèmes. Le passage de l'un à l'autre est à vérifier par voie réglementaire.",
+    demarches: "Pour une demande de passage ou d'équivalence entre sous-systèmes, s'adresser au ministère de tutelle.",
+    source: "Loi n° 98/004 ; à confirmer"
+  },
+  {
+    module: "education",
+    theme: "Éducation",
+    titre: "Année scolaire et calendrier",
+    reference: "Loi n° 98/004, articles 21 et 22 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'année scolaire comporte au moins trente-six semaines de cours effectifs. Elle alterne périodes d'études et périodes de vacances. Les programmes nationaux et le calendrier scolaire national sont fixés par voie réglementaire, c'est-à-dire par des textes d'application.",
+    droits: "Savoir que l'année doit comporter au moins trente-six semaines de cours. Un calendrier inférieur à ce minimum peut être contesté.",
+    demarches: "Consulter le calendrier officiel publié chaque année et signaler par écrit tout manquement à l'inspection.",
+    source: "Loi n° 98/004, articles 21 et 22 ; à confirmer"
+  },
+  {
+    module: "education",
+    theme: "Établissements",
+    titre: "Types d'établissements et enseignement à distance",
+    reference: "Loi n° 98/004, articles 23 et 26 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'enseignement est dispensé dans les écoles maternelles, les écoles primaires, les collèges et lycées d'enseignement général, technique ou professionnel, les écoles post-primaires et les écoles normales. Il peut aussi être assuré à distance. Toute implantation d'un établissement public ou privé doit respecter les orientations et les critères fixés par voie réglementaire.",
+    droits: "Savoir que l'enseignement à distance est reconnu par la loi, sans que ses conditions de validation soient détaillées dans ce texte.",
+    demarches: "Pour ouvrir un établissement, s'adresser au ministère compétent et respecter les critères de la carte scolaire.",
+    source: "Loi n° 98/004, articles 23 et 26 ; à confirmer"
+  },
+  {
+    module: "education",
+    theme: "Éducation",
+    titre: "Orientation scolaire et psychologie scolaire",
+    reference: "Loi n° 98/004, article 29 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Les activités d'orientation et de psychologie scolaire doivent être assurées pendant toute la scolarité de l'enfant, à tous les niveaux d'enseignement. Elles accompagnent le choix des filières.",
+    droits: "Demander un accompagnement d'orientation pour son enfant à chaque étape de sa scolarité.",
+    demarches: "Demander un rendez-vous avec le conseiller d'orientation ou le psychologue scolaire de l'établissement.",
+    source: "Loi n° 98/004, article 29 ; à confirmer"
+  },
+  {
+    module: "education",
+    theme: "Formation",
+    titre: "Formation par alternance et milieux professionnels",
+    reference: "Loi n° 98/004, articles 19 à 20 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Les milieux professionnels sont associés à l'élaboration de la formation par alternance, aux contenus, à l'évaluation et à la validation des résultats. Les modalités des filières et des changements de filière sont fixées par voie réglementaire. L'organisation de l'alternance est fixée par décret.",
+    droits: "Un élève de l'enseignement technique peut bénéficier d'une formation pratique dans les collèges et lycées professionnels.",
+    demarches: "Se renseigner auprès du lycée technique ou professionnel sur les partenariats avec les entreprises.",
+    source: "Loi n° 98/004, articles 16 à 20 ; décret à consulter"
+  },
+  {
+    module: "education",
+    theme: "Financement",
+    titre: "Financement de l'éducation",
+    reference: "Loi n° 98/004, articles 12 et 13 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'éducation est financée par les dotations budgétaires de l'État, les allocations des collectivités territoriales décentralisées, les contributions des partenaires, les dons, legs et toute autre contribution prévue par la loi. La responsabilité des collectivités dans l'éducation fait l'objet d'une loi particulière, dont le texte n'a pas été lu.",
+    droits: "Savoir que le financement est un devoir de l'État et des collectivités. Une demande de moyens pour une école peut être adressée à la commune.",
+    demarches: "Pour une école publique, s'adresser à la mairie ou à la commune ; pour une question de fonds, à l'inspection.",
+    source: "Loi n° 98/004, articles 12 et 13 ; loi sur les collectivités à lire"
+  },
+  {
+    module: "education",
+    theme: "Communauté éducative",
+    titre: "Communauté éducative : parents, élèves et enseignants",
+    reference: "Loi n° 98/004, articles 32 et 33 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "La communauté éducative regroupe les dirigeants, le personnel administratif, les enseignants, les parents d'élèves, les élèves, les milieux professionnels et les collectivités. Ses membres sont associés, par leurs représentants, aux instances de concertation et de gestion des établissements.",
+    droits: "Les parents peuvent être représentés dans les instances de concertation de l'établissement.",
+    demarches: "Se renseigner sur les instances de l'établissement, comme le conseil d'école ou le conseil d'établissement, et y participer.",
+    source: "Loi n° 98/004, articles 32 et 33 ; à confirmer"
+  },
+  {
+    module: "education",
+    theme: "Évaluation",
+    titre: "Évaluation du système et recherche en éducation",
+    reference: "Loi n° 98/004, articles 30 et 31 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'État évalue régulièrement le système éducatif et encourage la recherche en éducation. Les organes de recherche sont créés et organisés par voie réglementaire.",
+    droits: "Un citoyen peut demander les rapports d'évaluation publiés par le ministère.",
+    demarches: "Consulter les publications du ministère de l'Éducation de base ou du ministère des Enseignements secondaires.",
+    source: "Loi n° 98/004, articles 30 et 31 ; à confirmer"
+  },
+  {
+    module: "education",
+    theme: "État",
+    titre: "Rôle de l'État : politique, carte scolaire et normes",
+    reference: "Loi n° 98/004, articles 11 et 14 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'État fixe les objectifs et les programmes nationaux, adapte le système aux réalités économiques, fixe les conditions de création et de fonctionnement des établissements publics et privés, définit les normes de construction et d'équipement, et élabore la carte scolaire. Il est assisté par un Conseil national de l'éducation, dont l'organisation est fixée par décret.",
+    droits: "Consulter la carte scolaire pour connaître les écoles de son secteur.",
+    demarches: "Pour un projet de création d'école, consulter les normes de construction et d'équipement.",
+    source: "Loi n° 98/004, articles 11 et 14 ; à confirmer"
+  },
+  {
+    module: "sante",
+    theme: "Assurance",
+    titre: "Pourquoi tant de Camerounais n'ont pas d'assurance maladie",
+    reference: "Enquête Afrobarometer, dépêche n° 922 (décembre 2024)",
+    statut: "todo",
+    resume: "Selon l'enquête, parmi les personnes couvertes, 47 % ont une assurance privée, 21 % une assurance de la fonction publique, 17 % une assurance communautaire et 11 % une assurance nationale fournie par l'État. Parmi les personnes non couvertes, 32 % ignorent l'existence d'un régime, 9 % jugent la procédure trop compliquée, 7 % n'ont pas confiance dans ces régimes et 6 % affirment qu'aucun service n'est disponible.",
+    droits: "Se renseigner sur les régimes accessibles selon sa situation : salarié, fonctionnaire, travailleur indépendant ou membre d'une mutuelle.",
+    demarches: "S'adresser à l'employeur, à la CNPS pour les salariés, ou à une mutuelle communautaire de son quartier.",
+    source: "Afrobarometer, dépêche n° 922 ; à confirmer par les textes des régimes"
+  },
+  {
+    module: "sante",
+    theme: "Garde à vue",
+    titre: "Droit aux soins et examen médical en garde à vue",
+    reference: "Code de procédure pénale (loi n° 2005/007), articles 122 et 123 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "La personne en garde à vue peut être examinée par un médecin à tout moment, à l'initiative du procureur, ou sur demande de la personne, de son avocat ou d'un membre de sa famille, auquel cas l'examen doit avoir lieu dans les vingt-quatre heures. À la fin de la garde à vue, un examen par un médecin de son choix est obligatoire si la personne ou sa famille le demande, à ses frais. L'État assure l'alimentation, et la famille peut apporter des vivres et des médicaments.",
+    droits: "Demander un examen médical par écrit. Le rapport du médecin commis est verse au dossier, et une copie est remise à la personne. Le médecin choisi par la personne peut le contresigner.",
+    demarches: "Demander l'examen par écrit au procureur ou par l'intermédiaire de l'avocat, et garder une copie du rapport.",
+    source: "Code de procédure pénale, articles 122 et 123 ; à confirmer"
+  },
+  {
+    module: "sante",
+    theme: "Travail",
+    titre: "Service médical d'entreprise : organisation et accidents",
+    reference: "Code du travail (loi n° 92/007), articles 98, 99, 101 et 102 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Toute entreprise, publique ou privée, doit organiser un service médical et sanitaire. Il peut être autonome, interentreprises, ou organisé par convention avec un hôpital. Les médecins doivent être agréés par le ministre du Travail. En cas de maladie, l'employeur doit fournir les soins et les médicaments, dans la limite des moyens fixés par arrêté, à l'employé et à sa famille logée par l'entreprise. En cas d'accident, l'employeur doit faire évacuer le blessé vers la formation médicale la plus proche, et rembourser les frais d'intervention de l'administration.",
+    droits: "Exiger que l'entreprise dispose d'un service médical, et que l'accident soit pris en charge sans délai. Les conditions de remboursement sont à confirmer.",
+    demarches: "Signaler l'absence de service médical à l'inspection du travail. Conserver le certificat médical et la déclaration d'accident.",
+    source: "Code du travail, articles 98, 99, 101 et 102 ; à confirmer"
+  },
+  {
+    module: "sante",
+    theme: "Cadre général",
+    titre: "Loi-cadre de 1996 : ce que l'on sait et ce qu'il faut lire",
+    reference: "Loi n° 96/03 du 4 janvier 1996 portant loi-cadre dans le domaine de la santé (texte non disponible en ligne lors de la recherche)",
+    statut: "todo",
+    resume: "La base de données FAOLEX indique que la loi fixe le cadre général de l'action de l'État dans le domaine de la santé, notamment par la politique nationale de santé. Le texte complet n'a pas pu être lu : les articles sur les droits des usagers, les obligations des établissements et les mesures de gratuité ou de prise en charge sont donc inconnus à ce stade.",
+    droits: "Ne rien tenir pour acquis sur les droits des patients avant d'avoir lu le texte.",
+    demarches: "Demander le texte à jour au ministère de la Santé publique ou au Journal officiel.",
+    source: "FAOLEX (résumé) ; texte complet à lire"
+  }
+];
+FICHES.push(...FICHES_PLUS_EDU_SANTE);
+
+const FICHES_DETAILS_CONNUS = [
+  {
+    module: "habitat",
+    theme: "Domaine public",
+    titre: "Distances protégées : rivages, cours d'eau et routes",
+    reference: "Ordonnance n° 74-2 du 6 juillet 1974 (régime domanial), articles 2 à 4, modifiée en 1977 (texte lu)",
+    statut: "todo",
+    resume: "Les biens du domaine public sont inaliénables, imprescriptibles et insaisissables. Le littoral comprend une zone de 50 mètres au-delà des plus hautes marées, et 25 mètres sur les rives des embouchures. Les cours d'eau navigables ou flottables ont une zone de 25 mètres au-delà des plus hautes eaux. Pour les routes, l'emprise est de 100 mètres de part et d'autre de l'axe pour les autoroutes, 40 mètres pour les routes nationales, 25 mètres pour les routes départementales et 10 mètres pour les pistes carrossables. Les chemins de fer ont une emprise de 35 mètres de chaque côté de la voie. En ville, plusieurs de ces emprises sont réduites.",
+    droits: "Un terrain situé dans une de ces emprises ne peut pas être titré comme propriété privée. Une construction dans une emprise peut être démolie et la personne ne peut pas réclamer d'indemnité pour une telle démolition.",
+    demarches: "Avant d'acheter ou de construire, vérifier la distance du terrain par rapport à la route, au cours d'eau ou au littoral auprès de la commune et du service du domaine.",
+    source: "Ordonnance n° 74-2, articles 2 à 4 (texte lu) ; à confirmer pour les règles de démolition"
+  },
+  {
+    module: "habitat",
+    theme: "Domaine privé",
+    titre: "Terres rurales non mises en valeur : incorporation sans indemnité",
+    reference: "Ordonnance n° 74-2, article 11 (modifié par l'ordonnance n° 77-2 du 10 janvier 1977) (texte lu)",
+    statut: "todo",
+    resume: "Des propriétés rurales qui n'ont fait l'objet d'aucune mise en valeur depuis au moins dix ans peuvent être incorporées au domaine privé de l'État, sans indemnité, après une mise en demeure restée sans effet. Le texte précise que cette règle s'applique à partir du 5 août 1974, date d'entrée en vigueur de l'ordonnance.",
+    droits: "Être mis en demeure avant toute incorporation, et répondre dans le délai fixé. Une mise en valeur effective, si elle est prouvée, fait obstacle à l'incorporation.",
+    demarches: "Conserver les preuves de mise en valeur (cultures, constructions, factures). En cas de mise en demeure, répondre par écrit dans le délai indiqué.",
+    source: "Ordonnance n° 74-2, article 11 (texte lu) ; à confirmer au Journal officiel"
+  },
+  {
+    module: "habitat",
+    theme: "Expropriation",
+    titre: "Occupants de bonne foi et indemnisation",
+    reference: "Ordonnance n° 74-2, articles 5 et 7 ; ordonnance n° 74-1, article 13 (textes lus)",
+    statut: "todo",
+    resume: "Le décret qui classe un immeuble dans le domaine public vaut acte d'expropriation et transfère la propriété à la personne publique concernée. Les propriétaires et occupants de bonne foi qui ont des droits antérieurs à l'entrée en vigueur de l'ordonnance ne peuvent être dépossédés que si l'intérêt général l'exige, et moyennant une indemnisation calculée comme en matière d'expropriation. Les organismes bénéficiaires de l'expropriation doivent indemniser les victimes sur leur propre budget.",
+    droits: "Être indemnisé avant de perdre son bien, selon les règles de l'expropriation. Contester le montant ou la procédure devant la juridiction compétente.",
+    demarches: "Demander par écrit le texte qui déclare l'utilité publique et le classement. Conserver tous les titres d'occupation et les preuves de bonne foi.",
+    source: "Ordonnance n° 74-2, articles 5 et 7 ; ordonnance n° 74-1, article 13 ; loi n° 85/09 pour la procédure"
+  },
+  {
+    module: "habitat",
+    theme: "Titre foncier",
+    titre: "Nullité et retrait d'un titre foncier",
+    reference: "Décret n° 2005/481 du 16 décembre 2005 modifiant le décret n° 76/165 du 27 avril 1976 (texte lu)",
+    statut: "todo",
+    resume: "Un titre foncier est nul d'ordre public lorsqu'il a été délivré arbitrairement, sans procédure ou par une procédure autre que celle prévue ; lorsqu'il porte sur le domaine public ; ou lorsqu'il porte sur une parcelle du domaine privé de l'État, d'une collectivité ou d'un organisme public, en violation des règles. En cas de faute de l'administration, le ministre chargé des Affaires foncières peut retirer le titre dans le délai du recours contentieux, sauf fraude du bénéficiaire. Le retrait entraîne la mutation du titre, sans frais, au nom du propriétaire réel.",
+    droits: "Un propriétaire dont le titre risque d'être retiré doit être informé et peut saisir le juge dans le délai du recours. Un titre obtenu par fraude peut être retiré à tout moment.",
+    demarches: "Vérifier l'historique du titre auprès du service de la conservation foncière avant tout achat. Consulter un avocat si un tiers conteste votre titre.",
+    source: "Décret n° 2005/481, articles lus ; à confirmer"
+  },
+  {
+    module: "famille",
+    theme: "État civil",
+    titre: "Déclarer les naissances et mariages des Camerounais à l'étranger",
+    reference: "Ordonnance n° 81/02 du 29 juin 1981, article 4, dans sa version modifiée en 2011 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Un Camerounais résidant à l'étranger qui ne peut pas faire établir un acte d'état civil dans le pays de résidence doit déclarer les naissances, mariages et décès de ses enfants, parents ou personnes à charge au centre d'état civil camerounais. Le délai est de six mois dans la version de 1981, et de douze mois après le retour au Cameroun dans la version modifiée. Passé ce délai, le droit de déclarer est éteint (forclusion).",
+    droits: "Déclarer dans le délai, auprès du centre de la résidence actuelle au Cameroun ou du lieu de naissance.",
+    demarches: "Rassembler les pièces justificatives et les présenter au centre d'état civil compétent avant l'expiration du délai.",
+    source: "Ordonnance n° 81/02, article 4 (version 1981 et version modifiée 2011) ; à confirmer"
+  },
+  {
+    module: "famille",
+    theme: "État civil",
+    titre: "Sanctions pénales des fautes d'état civil",
+    reference: "Loi n° 2016/007 portant Code pénal, articles 149 et 150 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'officier d'état civil qui dresse un acte de mariage sans s'assurer du consentement des époux, ou sans respecter le délai de viduité, est puni de trois mois à un an de prison et d'une amende de 5 000 à 70 000 FCFA. L'officier qui tient mal ses registres, omet de transcrire une déclaration de naissance ou de décès, ou célèbre un mariage hors de sa compétence territoriale, est puni d'un à trois mois et d'une amende de 2 000 à 40 000 FCFA. Toute personne tenue de déclarer un état civil qui omet de le faire sans motif légitime est punie de la même façon.",
+    droits: "Demander la rectification d'un acte erroné. La faute de l'officier n'annule pas toujours l'acte, ce point est à vérifier.",
+    demarches: "Signaler une irrégularité au procureur de la République. Conserver une copie de tout acte remis.",
+    source: "Code pénal, articles 149 et 150 (texte lu) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Garde à vue",
+    titre: "Contrôle des gardes à vue : registre, liste quotidienne et visites",
+    reference: "Code de procédure pénale (loi n° 2005/007), articles 19, 34, 124 et 137 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Les officiers de police judiciaire transmettent chaque jour au procureur la liste des personnes détenues dans leurs locaux. Les gardes à vue sont inscrites dans un registre spécial, qui est contrôlé par le procureur. Le procureur peut visiter à tout moment un poste de police ou une brigade de gendarmerie, et ordonner la libération immédiate des personnes détenues sans motif. Une personne arrêtée en exécution d'un mandat doit être interrogée dans les quarante-huit heures. Le défaut d'inscription dans le registre entraîne la nullité du procès-verbal et des actes qui suivent.",
+    droits: "Demander la vérification de l'inscription de la garde à vue dans le registre. Signaler à l'avocat ou au procureur toute détention non inscrite.",
+    demarches: "Demander la copie du procès-verbal et la mention des heures d'arrivée et de libération. Adresser une demande écrite au procureur en cas de doute.",
+    source: "Code de procédure pénale, articles 19, 34, 124 et 137 (texte lu) ; à confirmer"
+  },
+  {
+    module: "justice",
+    theme: "Interceptions",
+    titre: "Écoutes et interceptions de communications",
+    reference: "Code de procédure pénale, article 92 (3) ; loi n° 2010/012, article 49 (textes lus ; à confirmer)",
+    statut: "todo",
+    resume: "Pour les crimes et délits punis d'au moins deux ans de prison, un officier de police judiciaire peut, sur autorisation écrite du procureur et sous son contrôle, intercepter, enregistrer ou transcrire des communications électroniques, et photographier des lieux privés. En matière de cybercriminalité, l'officier de police judiciaire peut intercepter, enregistrer ou transcrire toute communication électronique pour les crimes et délits prévus par la loi de 2010.",
+    droits: "Vérifier que l'autorisation écrite du procureur existe. Une interception sans autorisation peut être contestée.",
+    demarches: "Demander à l'avocat d'obtenir l'autorisation écrite et le procès-verbal de l'interception.",
+    source: "Code de procédure pénale, article 92 ; loi n° 2010/012, article 49 ; à confirmer"
+  },
+  {
+    module: "travail",
+    theme: "Sanctions",
+    titre: "Mise à pied disciplinaire",
+    reference: "Loi n° 92/007 portant Code du travail, article 30 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'employeur ne peut pas infliger d'amende. La seule sanction qui peut entraîner la privation de salaire est la mise à pied, à condition qu'elle dure au plus huit jours ouvrables, qu'elle soit notifiée par écrit avec les motifs, et qu'elle soit communiquée à l'inspecteur du travail dans les quarante-huit heures. Une mise à pied qui ne respecte pas ces conditions est nulle. Si le grief est jugé insuffisant par le tribunal, le travailleur reçoit le salaire perdu et, si un préjudice distinct est prouvé, des dommages-intérêts.",
+    droits: "Refuser une amende. Demander la notification écrite des motifs et vérifier la communication à l'inspection dans les délais.",
+    demarches: "Réclamer par écrit la notification et la preuve de la communication à l'inspection. Saisir l'inspection du travail si le délai n'est pas respecté.",
+    source: "Code du travail, article 30 (texte lu) ; à confirmer"
+  },
+  {
+    module: "travail",
+    theme: "Représentants",
+    titre: "Délégués du personnel : seuils, élection et protection",
+    reference: "Loi n° 92/007 portant Code du travail, articles 122 à 130 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Des délégués du personnel sont élus dans les établissements qui emploient au moins vingt travailleurs, pour un mandat de deux ans. Sont électeurs les personnes de dix-huit ans et plus ayant travaillé six mois dans l'entreprise. Sont éligibles les personnes de vingt ans et plus ayant travaillé douze mois sans interruption, et sachant s'exprimer en français ou en anglais. Le chef d'établissement doit laisser le temps nécessaire à leur mission, dans la limite de quinze heures par mois, payées comme du temps de travail. Tout licenciement d'un délégué nécessite l'autorisation de l'inspecteur du travail, sinon il est nul. L'inspecteur répond dans un délai d'un mois.",
+    droits: "Être candidat ou électeur selon les conditions d'ancienneté. Bénéficier des heures de délégation et de la protection contre le licenciement pendant le mandat et six mois après.",
+    demarches: "Contester l'électorat ou la régularité d'une élection dans les trois jours (électorat) ou les quinze jours (régularité) auprès du tribunal de première instance.",
+    source: "Code du travail, articles 122 à 130 et 126 (texte lu) ; à confirmer"
+  },
+  {
+    module: "economie",
+    theme: "Infractions économiques",
+    titre: "Délit d'initié et corruption dans les marchés",
+    reference: "Loi n° 2016/007 portant Code pénal, articles 134, 135, 135-1 et 137 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Le délit d'initié, c'est-à-dire l'utilisation d'une information privilégiée sur une société cotée pour réaliser un profit indu, est puni de six mois à deux ans de prison et d'une amende de 1 000 000 à 10 000 000 FCFA. Ces peines sont doublées si l'auteur est un fonctionnaire. Un agent public qui prend un intérêt dans un marché, une entreprise qu'il contrôle, ou une affaire pour laquelle il ordonne un paiement, est puni de un à cinq ans de prison et d'une amende de 200 000 à 2 000 000 FCFA. La concussion au détriment de l'État, c'est-à-dire l'octroi illégal d'exonérations ou de produits à prix inférieur, est punie de deux à dix ans de prison.",
+    droits: "Un tiers qui subit un préjudice par une pratique illégale peut porter plainte et demander des dommages-intérêts.",
+    demarches: "Conserver les contrats, les factures et les courriels. Consulter un avocat spécialisé en droit pénal des affaires.",
+    source: "Code pénal, articles 134, 135, 135-1 et 137 (texte lu) ; à confirmer"
+  }
+];
+FICHES.push(...FICHES_DETAILS_CONNUS);
+
+const FICHES_INSTITUTIONS = [
+  {
+    module: "institutions",
+    theme: "Principes",
+    titre: "Forme de l'État, langues et symboles",
+    reference: "Constitution, loi n° 96/06 du 18 janvier 1996, article 1 (texte lu ; modifications de 2008 à confirmer)",
+    statut: "todo",
+    resume: "La République du Cameroun est un État unitaire décentralisé, une et indivisible, laïque, démocratique et sociale. Elle reconnaît les valeurs traditionnelles conformes aux principes démocratiques, aux droits de l'homme et à la loi, et assure l'égalité de tous les citoyens devant la loi. L'anglais et le français sont les langues officielles, d'égale valeur, et le bilinguisme est promu sur tout le territoire. La devise est « Paix - Travail - Patrie ». Le siège des institutions est à Yaoundé.",
+    droits: "Chaque citoyen peut utiliser l'anglais ou le français devant l'administration et les tribunaux selon les règles en vigueur. Les langues nationales sont protégées et promues par l'État.",
+    demarches: "Pour un document officiel, demander la version dans la langue souhaitée lorsque la loi le permet.",
+    source: "Constitution, article 1 (texte officiel lu sur WIPO Lex)"
+  },
+  {
+    module: "institutions",
+    theme: "Souveraineté",
+    titre: "Souveraineté du peuple et droit de vote",
+    reference: "Constitution, articles 2 et 3 (texte lu)",
+    statut: "todo",
+    resume: "La souveraineté appartient au peuple, qui l'exerce par l'intermédiaire du Président de la République et des membres du Parlement, ou par référendum. Aucune fraction du peuple ni aucun individu ne peut s'attribuer cet exercice. Le vote est égal et secret, et concerne tous les citoyens âgés d'au moins vingt ans. Les partis et formations politiques concourent à l'expression du suffrage, doivent respecter la démocratie, la souveraineté et l'unité nationales, et exercent leurs activités selon la loi.",
+    droits: "Voter à partir de vingt ans. Créer ou rejoindre un parti dans le respect de la loi et des principes d'unité nationale.",
+    demarches: "Vérifier son inscription sur les listes électorales avant chaque scrutin auprès des services compétents.",
+    source: "Constitution, articles 2 et 3 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Président",
+    titre: "Le Président de la République : élection et mandat",
+    reference: "Constitution, articles 5, 6, 7 et 8 (texte lu ; modifié par la loi n° 2008-1 du 14 avril 2008, à confirmer)",
+    statut: "todo",
+    resume: "Le Président est élu au suffrage universel direct, égal et secret, à la majorité des suffrages exprimés, pour un mandat de sept ans. Selon la loi de 2008, il est rééligible, sans limite de mandats. L'élection a lieu entre vingt et cinquante jours avant la fin du mandat en cours. Le candidat doit être citoyen camerounais d'origine, jouir de ses droits civiques et politiques, et avoir trente-cinq ans révolus. Ses fonctions sont incompatibles avec toute autre fonction publique élective ou activité professionnelle. Il entre en fonction dès sa prestation de serment devant le peuple, en présence du Parlement, du Conseil constitutionnel et de la Cour suprême.",
+    droits: "Un citoyen peut se porter candidat s'il remplit les conditions d'âge, de nationalité d'origine et de droits civiques. Le régime détaillé de l'élection est fixé par la loi électorale.",
+    demarches: "Consulter le Code électoral et le calendrier de l'élection auprès des autorités compétentes.",
+    source: "Constitution, articles 5 à 8 (texte lu) ; loi de 2008 à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Président",
+    titre: "Pouvoirs du Président de la République",
+    reference: "Constitution, articles 5, 8, 9, 10 et 36 (texte lu)",
+    statut: "todo",
+    resume: "Le Président est le chef de l'État et l'élu de la nation. Il définit la politique de la nation, veille au respect de la Constitution et assure par son arbitrage le fonctionnement régulier des pouvoirs publics. Il est chef des armées, nomme le Premier ministre et, sur sa proposition, les autres membres du gouvernement, promulgue les lois, exerce le pouvoir réglementaire et nomme aux emplois civils et militaires. Il exerce le droit de grâce après avis du Conseil supérieur de la Magistrature. Il peut proclamer l'état d'urgence et, en cas de péril grave, l'état d'exception. Il peut soumettre certains projets de réforme à référendum.",
+    droits: "Les décrets d'état d'urgence ou d'exception doivent être suivis d'un message à la Nation. Les pouvoirs exceptionnels sont encadrés par la loi.",
+    demarches: "Les actes du Président peuvent être contestés devant les juridictions compétentes lorsque la loi le permet.",
+    source: "Constitution, articles 5, 8, 9, 10 et 36 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Président",
+    titre: "Vacance de la présidence et intérim",
+    reference: "Constitution, article 6 (4) (texte lu ; modifié en 2008, à confirmer)",
+    statut: "todo",
+    resume: "En cas de décès, de démission ou d'empêchement définitif constaté par le Conseil constitutionnel, le scrutin pour un nouveau Président doit avoir lieu entre vingt et quarante jours après l'ouverture de la vacance. L'intérim est assuré de plein droit par le Président du Sénat, puis par son suppléant selon l'ordre de préséance. Le Président par intérim ne peut ni modifier la Constitution, ni recourir au référendum, ni se porter candidat. Il peut, pour les besoins de l'élection, modifier la composition du gouvernement après avis du Conseil constitutionnel.",
+    droits: "Les règles de l'intérim visent à assurer la continuité de l'État et à interdire qu'un intérimaire change le régime.",
+    demarches: "Suivre les décisions du Conseil constitutionnel sur la vacance.",
+    source: "Constitution, article 6 (4) (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Gouvernement",
+    titre: "Le Premier ministre et le gouvernement",
+    reference: "Constitution, articles 10 à 13 et 34 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Le gouvernement met en œuvre la politique de la nation définie par le Président, et il est responsable devant l'Assemblée nationale. Le Premier ministre dirige le gouvernement, exécute les lois, exerce le pouvoir réglementaire et nomme aux emplois civils, sous réserve des prérogatives du Président. Les fonctions gouvernementales sont incompatibles avec tout mandat parlementaire, avec la présidence d'un exécutif local, et avec toute fonction de représentation professionnelle. Le Premier ministre peut engager la responsabilité du gouvernement sur un programme ou un texte.",
+    droits: "Un député ou sénateur ne peut pas être ministre sans renoncer à son mandat.",
+    demarches: "Pour un contrôle de l'action gouvernementale, utiliser les questions écrites ou orales des parlementaires.",
+    source: "Constitution, articles 10 à 13 et 34 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Contrôle",
+    titre: "Motion de censure et question de confiance",
+    reference: "Constitution, article 34 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Le Premier ministre peut poser une question de confiance, dont le vote ne peut intervenir moins de quarante-huit heures après la question. La confiance est refusée à la majorité absolue des députés. Une motion de censure doit être signée par au moins un tiers des députés et adoptée à la majorité des deux tiers. Si elle est adoptée ou si la confiance est refusée, le Premier ministre remet la démission du gouvernement. Après un rejet, les signataires ne peuvent déposer une nouvelle motion avant un an.",
+    droits: "Les députés disposent d'un outil de contrôle, sous des conditions de nombre strictes.",
+    demarches: "Suivre les votes au compte rendu de l'Assemblée nationale.",
+    source: "Constitution, article 34 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Parlement",
+    titre: "Le Parlement bicaméral et ses sessions",
+    reference: "Constitution, articles 14 à 16 et 21 (texte lu ; sessions modifiées en 2008, à confirmer)",
+    statut: "todo",
+    resume: "Le pouvoir législatif est exercé par le Parlement, composé de l'Assemblée nationale et du Sénat. Personne ne peut appartenir aux deux. Les deux chambres se réunissent en sessions ordinaires chaque année en mars, juin et novembre, et en sessions extraordinaires à la demande du Président ou du tiers des membres. Elles peuvent se réunir en congrès pour entendre un message du Président, recevoir le serment des membres du Conseil constitutionnel, ou se prononcer sur une révision de la Constitution. La loi fixe le régime électoral, les immunités, les inéligibilités, les incompatibilités et les indemnités des parlementaires.",
+    droits: "Les séances des deux chambres sont publiques, sauf huis clos demandé par le gouvernement ou la majorité absolue des membres.",
+    demarches: "Suivre les sessions et les textes sur les sites de l'Assemblée nationale et du Sénat.",
+    source: "Constitution, articles 14 à 16 et 21 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Assemblée nationale",
+    titre: "L'Assemblée nationale : 180 députés pour cinq ans",
+    reference: "Constitution, articles 15 à 19 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'Assemblée nationale compte cent quatre-vingts députés élus au suffrage universel direct et secret pour cinq ans. Chaque député représente la nation entière, et tout mandat impératif est nul. En cas de crise grave, le Président peut demander une loi de prorogation ou d'abrégement du mandat, la nouvelle élection ayant lieu entre quarante et soixante jours après. Elle tient trois sessions ordinaires par an, d'au plus trente jours chacune, et vote le budget. Les lois sont adoptées à la majorité simple. Les propositions qui diminuent les ressources publiques ou aggravent les charges sans compensation sont irrecevables.",
+    droits: "Un citoyen peut suivre les séances publiques et consulter les textes examinés.",
+    demarches: "Adresser une pétition ou une demande au député de sa circonscription.",
+    source: "Constitution, articles 15 à 19 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Sénat",
+    titre: "Le Sénat : représentation des collectivités",
+    reference: "Constitution, articles 20 à 24 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Le Sénat représente les collectivités territoriales décentralisées. Chaque région est représentée par dix sénateurs : sept élus au suffrage universel indirect sur une base régionale, et trois nommés par le Président de la République. Les candidats et les personnes nommées doivent avoir quarante ans révolus. Le mandat dure cinq ans. Le Sénat peut amender ou rejeter les textes adoptés par l'Assemblée, mais il peut être passé outre selon la procédure de l'article 30.",
+    droits: "Un citoyen peut connaître la composition du Sénat et les débats publics sur les textes.",
+    demarches: "Consulter la liste des sénateurs et leur région sur le site du Sénat.",
+    source: "Constitution, articles 20 à 24 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Loi",
+    titre: "Comment une loi est adoptée",
+    reference: "Constitution, articles 25 à 31 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "L'initiative des lois appartient concurremment au Président et aux parlementaires. Le texte est déposé à la fois à l'Assemblée et au Sénat. Le Sénat dispose de dix jours (cinq pour un texte d'urgence) pour l'adopter, l'amender ou le rejeter. Si les deux chambres ne s'accordent pas, une commission mixte paritaire peut être réunie. Le Président promulgue la loi dans les quinze jours et peut demander une seconde lecture ou saisir le Conseil constitutionnel. Les lois sont publiées au Journal officiel en français et en anglais.",
+    droits: "Un citoyen peut suivre le processus législatif et demander la publication des textes au Journal officiel.",
+    demarches: "Rechercher les lois à jour au Journal officiel ou sur le site de l'Assemblée nationale.",
+    source: "Constitution, articles 25 à 31 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Domaine de la loi",
+    titre: "Les matières qui relèvent de la loi",
+    reference: "Constitution, articles 26 à 28 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Seule la loi peut fixer les droits fondamentaux, notamment la liberté et la sécurité individuelles, le régime des libertés publiques, le droit du travail, le droit syndical, la protection sociale et les devoirs liés à la défense. Elle fixe aussi le statut des personnes, la nationalité, le mariage, les successions, le régime de la propriété, l'organisation politique, administrative et judiciaire, les partis politiques, les associations, les collectivités territoriales, les crimes et délits, les impôts et le budget, le régime domanial et foncier, et l'éducation. Le Parlement peut autoriser le Président à prendre des ordonnances pendant un délai limité.",
+    droits: "Un changement de règle dans ces domaines doit passer par la loi, et non par un simple décret.",
+    demarches: "Vérifier si un texte relève de la loi ou du règlement avant de le contester.",
+    source: "Constitution, articles 26 à 28 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Pouvoir judiciaire",
+    titre: "Le pouvoir judiciaire et la Cour suprême",
+    reference: "Constitution, articles 37 à 41 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "La justice est rendue au nom du peuple camerounais. Le pouvoir judiciaire est exercé par la Cour suprême, les cours d'appel et les tribunaux, et il est indépendant du pouvoir exécutif et du pouvoir législatif. Le Président de la République est garant de cette indépendance et nomme les magistrats, avec l'avis du Conseil supérieur de la Magistrature. La Cour suprême est la plus haute juridiction judiciaire, administrative et des comptes : sa chambre judiciaire statue sur les pourvois en cassation, et sa chambre administrative sur le contentieux de l'administration.",
+    droits: "Les magistrats du siège ne relèvent que de la loi et de leur conscience dans leurs fonctions juridictionnelles.",
+    demarches: "Pour un recours administratif, saisir la chambre administrative de la Cour suprême ; consulter un avocat.",
+    source: "Constitution, articles 37 à 41 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Conseil constitutionnel",
+    titre: "Le Conseil constitutionnel : composition et pouvoirs",
+    reference: "Constitution, articles 46 à 52 (texte lu ; mandat modifié en 2008, à confirmer)",
+    statut: "todo",
+    resume: "Le Conseil constitutionnel contrôle la constitutionnalité des lois, des traités et des règlements intérieurs des chambres. Il veille à la régularité des élections présidentielles, législatives et des référendums, et en proclame les résultats. Il est composé de onze membres. Trois sont désignés par le Président, dont son président, trois par le président de l'Assemblée, trois par le président du Sénat, et deux par le Conseil supérieur de la Magistrature. Les anciens présidents sont membres de droit à vie. Il statue dans un délai de quinze jours, ou de huit jours à la demande du Président. Ses décisions ne sont susceptibles d'aucun recours. Une décision déclarée inconstitutionnelle ne peut être promulguée ni appliquée. La loi de 2008 a modifié la durée du mandat des membres (six ans, renouvelable), à confirmer.",
+    droits: "Un candidat, un parti ayant participé à l'élection ou toute personne ayant qualité d'agent du gouvernement peut contester une élection devant lui.",
+    demarches: "Contester un résultat électoral dans les délais fixés par la loi électorale, en joignant les preuves.",
+    source: "Constitution, articles 46 à 52 (texte lu) ; loi de 2008 à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Responsabilité",
+    titre: "Haute Cour de justice et responsabilité des dirigeants",
+    reference: "Constitution, articles 53 et 66 (texte lu ; réforme de 2008, à confirmer)",
+    statut: "todo",
+    resume: "La Haute Cour de justice juge les actes accomplis dans l'exercice de leurs fonctions par le Président en cas de haute trahison, et par le Premier ministre et les membres du gouvernement en cas de complot contre la sûreté de l'État. Le Président, le Premier ministre, les membres du gouvernement, les parlementaires, les magistrats, les secrétaires généraux et les directeurs des entreprises publiques doivent déclarer leurs biens et avoirs au début et à la fin de leur mandat. La loi de 2008 a renommé et réorganisé cette juridiction, à vérifier dans le texte.",
+    droits: "Le public peut demander les déclarations de biens lorsque la loi le permet ; le détail de ce droit est à confirmer.",
+    demarches: "Pour une dénonciation, saisir le procureur général compétent ; consulter un avocat.",
+    source: "Constitution, articles 53 et 66 (texte lu) ; réforme 2008 à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Collectivités",
+    titre: "Collectivités territoriales décentralisées : régions et communes",
+    reference: "Constitution, articles 55 à 62 ; loi n° 2019/024 du 24 décembre 2019 (code général des CTD) (à confirmer)",
+    statut: "todo",
+    resume: "Les collectivités territoriales décentralisées sont les régions et les communes. Ce sont des personnes morales de droit public, qui s'administrent librement par des conseils élus. L'État assure leur tutelle et veille à leur développement équilibré. Dix régions sont constituées : Adamaoua, Centre, Est, Extrême-Nord, Littoral, Nord, Nord-Ouest, Ouest, Sud et Sud-Ouest. Le code de 2019 a remplacé les lois de 2004 sur la décentralisation, les communes et les régions, ainsi que la loi financière de 2009. Il prévoit un statut spécial pour les régions du Nord-Ouest et du Sud-Ouest. Le code transfère aux communes des compétences comme l'eau potable et la lutte contre l'insalubrité.",
+    droits: "Participer aux élections locales et demander les comptes rendus des conseils municipaux ou régionaux.",
+    demarches: "S'adresser à la mairie de sa commune pour les services locaux ; consulter le texte du code de 2019 pour les compétences détaillées.",
+    source: "Constitution, articles 55 à 62 ; loi n° 2019/024 (texte non lu intégralement) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Collectivités",
+    titre: "Suspension et dissolution des conseils régionaux",
+    reference: "Constitution, articles 58 à 60 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Un délégué nommé par le Président de la République représente l'État dans la région et assure le contrôle administratif et le maintien de l'ordre. Le Président peut suspendre le conseil régional, ou son président et son bureau, s'ils accomplissent des actes contraires à la Constitution, portent atteinte à la sûreté de l'État ou à l'ordre public, ou mettent en péril l'intégrité du territoire. Il peut les dissoudre ou les destituer après avis du Conseil constitutionnel. Dans ces cas, l'État se substitue de plein droit.",
+    droits: "Les conseillers suspendus ou dissous peuvent contester la décision devant la juridiction compétente ; les délais sont à confirmer.",
+    demarches: "Suivre les décisions du Président et du Conseil constitutionnel ; consulter un avocat pour un recours.",
+    source: "Constitution, articles 58 à 60 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Libertés",
+    titre: "Libertés fondamentales garanties par la Constitution",
+    reference: "Constitution, préambule (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Le préambule garantit l'égalité en droits et devoirs, la protection des minorités et des populations autochtones, la liberté et la sécurité individuelles, la liberté de circulation sous réserve de l'ordre public, l'inviolabilité du domicile et du secret de la correspondance, la présomption d'innocence, l'interdiction de la torture et des traitements cruels, la non-rétroactivité de la loi pénale, la liberté de religion dans un État laïque, la liberté d'expression, de presse, de réunion, d'association, syndicale et le droit de grève dans les conditions fixées par la loi, la protection de la famille, l'instruction primaire obligatoire, le droit de propriété limité par l'utilité publique avec indemnisation, et le droit à un environnement sain.",
+    droits: "Ces droits peuvent être invoqués devant les juridictions, et leur encadrement est défini par la loi.",
+    demarches: "En cas d'atteinte, saisir un avocat, la Commission nationale des droits de l'homme et des libertés ou le juge compétent.",
+    source: "Constitution, préambule (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Révision",
+    titre: "Révision de la Constitution",
+    reference: "Constitution, articles 63 et 64 (texte lu ; révision de 2008, à confirmer)",
+    statut: "todo",
+    resume: "L'initiative de la révision appartient au Président et au Parlement. Une proposition des parlementaires doit être signée par au moins un tiers des membres d'une chambre. Le Parlement se réunit en congrès et adopte la révision à la majorité absolue de ses membres. Le Président peut demander une seconde lecture, avec une majorité des deux tiers. Il peut aussi soumettre le texte à référendum, adopté à la majorité simple des suffrages exprimés. Aucune révision ne peut porter atteinte à la forme républicaine, à l'unité et à l'intégrité territoriale, ni aux principes démocratiques.",
+    droits: "Un citoyen peut suivre les projets de révision et les débats au congrès.",
+    demarches: "Consulter le texte officiel de la révision au Journal officiel.",
+    source: "Constitution, articles 63 et 64 (texte lu) ; révision de 2008 à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "Partis politiques",
+    titre: "Partis politiques : cadre juridique",
+    reference: "Constitution, articles 3 et 26 ; loi n° 90/056 du 19 décembre 1990 sur les partis politiques (à lire)",
+    statut: "todo",
+    resume: "Les partis politiques concourent à l'expression du suffrage. Ils se forment et exercent leurs activités selon la loi, et doivent respecter la démocratie, la souveraineté et l'unité nationales. La loi détermine le régime des associations et des partis. La loi n° 90/056 prévoit que les partis ont accès aux médias audiovisuels de service public, dans les conditions fixées par voie réglementaire. Le détail de la création, du financement et de la dissolution d'un parti n'a pas été lu.",
+    droits: "Créer ou rejoindre un parti, y compris l'accès aux médias publics selon les règles fixées.",
+    demarches: "Pour créer un parti, s'adresser au ministère chargé de l'Administration territoriale et lire la loi de 1990.",
+    source: "Constitution, articles 3 et 26 (texte lu) ; loi n° 90/056 (citation secondaire, à lire)"
+  },
+  {
+    module: "institutions",
+    theme: "Élections",
+    titre: "Code électoral et élections",
+    reference: "Loi n° 2012/001 du 19 avril 2012 portant Code électoral, modifiée par la loi n° 2012/017 du 21 décembre 2012 (texte non lu)",
+    statut: "todo",
+    resume: "Le Code électoral fixe le régime de l'élection présidentielle, des députés, des sénateurs et des élus locaux. La Constitution confie au Conseil constitutionnel la régularité de l'élection présidentielle, des élections législatives et des référendums. Le contenu détaillé du code (listes électorales, dépôt des candidatures, délais de recours, financement de campagne) n'a pas été lu pour cette fiche.",
+    droits: "À compléter après lecture du code.",
+    demarches: "Vérifier son inscription sur les listes électorales et le calendrier des élections auprès des services compétents.",
+    source: "Loi n° 2012/001 (texte non lu) ; mention dans une base de données internationale"
+  }
+];
+FICHES.push(...FICHES_INSTITUTIONS);
+
+const FICHES_ELECAM = [
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "ELECAM : création et statut",
+    reference: "Loi n° 2006/011 du 29 décembre 2006 (modifiée par les lois 2008/005, 2010/005 et 2011/001) ; Code électoral, loi n° 2012/001, articles 3 à 6 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Elections Cameroon (ELECAM) est un organisme indépendant, créé par la loi du 29 décembre 2006. Il a commencé ses activités en 2008 et a remplacé l'Observatoire national des élections. Il est doté de la personnalité juridique et d'une autonomie de gestion, et son siège est à Yaoundé. Ses membres ne peuvent recevoir d'instruction d'aucune autorité, publique ou privée, nationale ou étrangère. Ils ne peuvent être poursuivis pour des opinions exprimées dans l'exercice de leurs fonctions, et ne peuvent faire l'objet de poursuites répressives pendant leur mandat, sauf flagrant délit.",
+    droits: "Un citoyen peut s'adresser à ELECAM pour toute question sur l'inscription, les cartes et le déroulement des scrutins.",
+    demarches: "Contacter le démembrement communal ou départemental d'ELECAM, ou le siège à Yaoundé (site : elecam.cm).",
+    source: "Code électoral, articles 3 à 6 (texte lu) ; loi 2006/011 à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "ELECAM : missions et pouvoirs",
+    reference: "Code électoral, loi n° 2012/001, articles 4 et 7 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "ELECAM est chargé de l'organisation, de la gestion et de la supervision de l'ensemble du processus électoral et référendaire. Il exerce ses missions dans le respect de la Constitution et des lois, et dispose de tous les pouvoirs nécessaires à leur accomplissement.",
+    droits: "Le citoyen peut attendre d'ELECAM la préparation et la supervision de chaque étape du scrutin, du fichier électoral à la proclamation des résultats au niveau local.",
+    demarches: "Signaler toute anomalie au démembrement d'ELECAM de la circonscription, par écrit et avec la date.",
+    source: "Code électoral, articles 4 et 7 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "ELECAM : les deux organes, Conseil électoral et DGE",
+    reference: "Code électoral, loi n° 2012/001, articles 8 et 9 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "ELECAM comprend un Conseil électoral, qui le décide et le contrôle, et une Direction générale des élections (DGE), qui met en œuvre les opérations. ELECAM est placé sous l'autorité du Conseil électoral, qui veille à son bon fonctionnement.",
+    droits: "Savoir à quel organe adresser une demande : le Conseil pour les décisions et les contestations, la DGE pour l'organisation matérielle.",
+    demarches: "Adresser les réclamations au Conseil électoral par écrit, avec les pièces justificatives.",
+    source: "Code électoral, articles 8 et 9 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "Le Conseil électoral : composition, mandat et incompatibilités",
+    reference: "Code électoral, loi n° 2012/001, articles 12 à 21 et 17 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Le Conseil électoral compte dix-huit membres, dont un président et un vice-président, choisis parmi des personnalités camerounaises reconnues pour leur compétence, leur intégrité et leur neutralité. Ils sont nommés par décret du Président de la République, après consultation des partis représentés à l'Assemblée nationale et de la société civile. Leur mandat dure quatre ans, renouvelable. Avant de prendre leurs fonctions, ils prêtent serment devant le Conseil constitutionnel. Ils déclarent leurs biens. Leurs fonctions sont incompatibles avec celles de membre du gouvernement, de juge constitutionnel, de magistrat en activité, de préfet, de chef traditionnel, de responsable des forces de l'ordre, d'élu, et avec l'appartenance à un parti ou à un groupe de soutien. Le conseil se réunit quatre fois par an, et davantage en période électorale (au moins tous les quinze jours dès la convocation du corps électoral). Les décisions se prennent par consensus ou à la majorité simple, et le quorum est des deux tiers.",
+    droits: "Consulter les décisions du Conseil électoral. Un membre dont le mandat est terminé ne peut pas être candidat à l'élection suivante.",
+    demarches: "Pour un doute sur l'impartialité d'un membre, saisir le Conseil électoral par écrit.",
+    source: "Code électoral, articles 12 à 21 et 17 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "Ce que fait le Conseil électoral",
+    reference: "Code électoral, loi n° 2012/001, articles 10, 11 et 125 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Le Conseil électoral veille au respect de la loi électorale par tous les acteurs, afin d'assurer la régularité, l'impartialité, l'objectivité, la transparence et la sincérité des scrutins. Il examine les dossiers de candidature et publie la liste définitive des candidats à la présidentielle, aux législatives, aux sénatoriales, aux régionales et aux municipales. Il peut accepter ou déclarer irrecevable une candidature. Il transmet les procès-verbaux au Conseil constitutionnel, contrôle la mise en place du matériel, examine les contestations préélectorales et électorales sous réserve des compétences du Conseil constitutionnel, et ordonne les rectifications nécessaires. Il adopte le règlement intérieur, approuve le budget et le programme d'action, et peut organiser des concertations avec l'administration, la justice, les partis et la société civile.",
+    droits: "Un candidat, un parti, un électeur peut saisir le Conseil électoral d'une réclamation sur les listes, les candidatures et les opérations électorales.",
+    demarches: "Saisir le Conseil électoral par requête écrite, avec les pièces justificatives. Pour une contestation de résultat, s'adresser au Conseil constitutionnel.",
+    source: "Code électoral, articles 10, 11 et 125 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "La Direction générale des élections (DGE)",
+    reference: "Code électoral, loi n° 2012/001, articles 22 à 30 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "La DGE prépare et organise matériellement les opérations électorales et référendaires, sous l'autorité du Conseil électoral. Son directeur général, assisté éventuellement d'un adjoint, est nommé par décret pour cinq ans renouvelables, après consultation du Conseil électoral. Elle gère le fichier électoral national, le matériel et les documents électoraux, les cartes, la formation du personnel, l'organisation des bureaux de vote, l'acheminement des procès-verbaux, le budget et la remise des bulletins aux candidats. Elle reçoit les dossiers de candidature et les transmet au Conseil électoral. Elle centralise ensuite les documents et établit le rapport final.",
+    droits: "Consulter le fichier et les listes publiés par la DGE pendant les périodes prévues.",
+    demarches: "Pour une question sur l'organisation du scrutin, s'adresser au démembrement d'ELECAM de sa commune.",
+    source: "Code électoral, articles 22 à 30 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "Démembrements territoriaux d'ELECAM",
+    reference: "Code électoral, loi n° 2012/001, articles 30 et 52 à 53 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "ELECAM dispose de démembrements aux niveaux régional, départemental et communal. Ses responsables régionaux sont nommés par le Conseil électoral, et les responsables départementaux et communaux par le directeur général, après approbation du Conseil. Dans chaque commune, une commission de révision des listes électorales réunit un représentant d'ELECAM, un représentant de l'administration, le maire ou son délégué, et un représentant de chaque parti politique légalisé présent dans la commune.",
+    droits: "Un parti politique peut désigner son représentant dans la commission de révision. Les fonctions de membre de ces commissions sont gratuites.",
+    demarches: "Pour siéger dans une commission, notifier le nom de son représentant au démembrement communal au moins quinze jours avant le début des opérations.",
+    source: "Code électoral, articles 30 et 52 à 53 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "ELECAM : finances, contrôle et lien avec l'État",
+    reference: "Code électoral, loi n° 2012/001, articles 31 à 44 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Les ressources d'ELECAM sont des deniers publics, gérés selon les règles de la comptabilité publique. Il dispose d'un budget annuel et d'un budget des élections ; le conseil les approuve et le gouvernement les transmet au Parlement dans la loi de finances. Un commissaire aux comptes est nommé pour trois ans, renouvelable une fois. Un audit financier annuel est effectué par les services de l'État, et les comptes sont transmis à la Chambre des comptes. Le ministère chargé de l'administration territoriale assure la liaison avec le gouvernement. Si une élection non prévue a lieu dans l'année, l'État prend les mesures pour financer le scrutin. En cas de défaillance d'ELECAM, le Président de la République peut prendre les mesures nécessaires et mettre fin aux fonctions des membres.",
+    droits: "Consulter les comptes annuels d'ELECAM, transmis au ministère et à la Chambre des comptes. Le texte prévoit le contrôle financier et la possibilité pour le Président de mettre fin aux fonctions.",
+    demarches: "Demander les rapports d'audit et les comptes publiés. Signaler toute irrégularité à la Chambre des comptes ou à l'inspection compétente.",
+    source: "Code électoral, articles 31 à 44 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "Listes électorales : révision annuelle et cartes biométriques",
+    reference: "Code électoral, loi n° 2012/001, articles 45 à 84 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Est électeur tout Camerounais de vingt ans révolus, inscrit sur une liste électorale et ne se trouvant dans aucun cas d'incapacité. Les listes sont permanentes et révisées chaque année du 1er janvier au 31 août. Un citoyen peut être inscrit s'il réside depuis au moins six mois dans la commune, ou s'il justifie de sa contribution fiscale pendant cinq ans consécutifs. Les personnes condamnées pour crime, ou à une peine ferme de plus de trois mois, ne peuvent pas être inscrites, ni les personnes sous mandat d'arrêt ou les alinés mentaux. Une condamnation pour atteinte à la sûreté de l'État empêche l'inscription pendant dix ans. La liste nationale est publiée au plus tard le 30 décembre. Chaque électeur reçoit une carte biométrique, comportant notamment sa photo et ses empreintes digitales. Toute personne peut saisir le Conseil électoral d'une omission ou d'une double inscription, et un recours est possible devant la cour d'appel dans les cinq jours.",
+    droits: "Vérifier son inscription pendant la révision annuelle, demander une inscription ou une correction, et contester une omission ou une double inscription.",
+    demarches: "S'adresser au démembrement communal d'ELECAM avec la carte d'identité et le justificatif de résidence. Garder le récépissé de la demande.",
+    source: "Code électoral, articles 45 à 84 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "Campagne électorale : visa, affichage et réunions",
+    reference: "Code électoral, loi n° 2012/001, articles 87 à 95 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "La campagne s'ouvre quinze jours avant le scrutin et prend fin la veille à minuit. Les tracts, professions de foi et affiches doivent recevoir le visa préalable d'ELECAM, qui le refuse pour un appel à la violence, une atteinte à l'intégrité du territoire, à la forme républicaine ou à l'unité nationale, ou une incitation à la haine. L'affichage ne peut se faire que sur les emplacements réservés par les municipalités. Les réunions doivent être déclarées à l'autorité administrative et aux démembrements d'ELECAM vingt-quatre heures à l'avance. L'autorité administrative peut interdire une réunion en cas de menace grave à l'ordre public, en convenant d'une autre date ou d'un autre lieu. La distribution de documents le jour du scrutin est interdite.",
+    droits: "Obtenir le visa pour un document de campagne et faire recours en cas de refus, devant la juridiction compétente.",
+    demarches: "Soumettre les documents au visa d'ELECAM en double exemplaire avant impression, et déclarer chaque réunion 24 heures à l'avance.",
+    source: "Code électoral, articles 87 à 95 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "Bureaux de vote, scrutin et dépouillement",
+    reference: "Code électoral, loi n° 2012/001, articles 54 à 115 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "La DGE fixe la liste des bureaux de vote, qui comptent au plus cinq cents électeurs et sont situés dans un lieu public. Chaque bureau a une commission locale de vote : un président désigné par ELECAM, un représentant de l'administration et un représentant de chaque candidat ou parti. Le vote est secret, sous enveloppe uniforme. Le dépouillement est public. Les procès-verbaux sont transmis au délégué communal d'ELECAM, puis dans les quarante-huit heures à la commission départementale de supervision. Aucun électeur ne peut entrer avec une arme. Le président de la commission locale assure seul la police du bureau.",
+    droits: "Assister au dépouillement, faire consigner une contestation au procès-verbal, obtenir une copie du procès-verbal et y faire mentionner ses observations.",
+    demarches: "Demander la mention de toute contestation dans le procès-verbal et conserver l'exemplaire remis au représentant.",
+    source: "Code électoral, articles 54 à 115 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "Supervision départementale et recensement national des votes",
+    reference: "Code électoral, loi n° 2012/001, articles 63 à 69 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Chaque département a une commission de supervision, présidée par le président du tribunal de grande instance, qui contrôle les listes et les cartes, traite les réclamations et centralise le décompte des votes. Elle peut redresser les erreurs de calcul, mais ne peut pas annuler un procès-verbal. Elle transmet son procès-verbal à la commission nationale de recensement dans les soixante-douze heures. Celle-ci est présidée par un membre du Conseil constitutionnel et comprend des magistrats, des représentants de l'administration, cinq représentants d'ELECAM et un représentant de chaque candidat ou parti. Elle procède au décompte général en public, au siège du Conseil constitutionnel.",
+    droits: "Un candidat ou un parti peut désigner un représentant au recensement national, et assister au décompte public.",
+    demarches: "Désigner son représentant avant le début du recensement et conserver ses copies des procès-verbaux.",
+    source: "Code électoral, articles 63 à 69 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "Candidatures à la présidence : dépôt, caution et contestations",
+    reference: "Code électoral, loi n° 2012/001, articles 116 à 131 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Les déclarations de candidature sont déposées à la DGE d'ELECAM dans les dix jours suivant la convocation du corps électoral, avec copie au Conseil constitutionnel. Un candidat doit verser une caution de trente millions de FCFA au Trésor, et fournir notamment un extrait d'acte de naissance et un casier judiciaire de moins de trois mois. Un candidat indépendant doit être présenté par au moins trois cents personnalités, trente par région. Le Conseil électoral arrête et publie la liste des candidats au moins soixante jours avant le scrutin. Les contestations sur un rejet ou une acceptation doivent être portées devant le Conseil constitutionnel dans les deux jours suivant la publication, qui statue dans les dix jours. La caution est restituée au candidat qui est élu ou obtient au moins 10 % des suffrages exprimés.",
+    droits: "Un candidat peut contester le rejet de sa candidature devant le Conseil constitutionnel dans le délai de deux jours.",
+    demarches: "Déposer le dossier complet à la DGE avant l'expiration du délai, avec le récépissé de la caution.",
+    source: "Code électoral, articles 116 à 131 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "Résultats et contentieux : rôle du Conseil constitutionnel",
+    reference: "Code électoral, loi n° 2012/001, articles 132 à 139 (texte lu ; à confirmer)",
+    statut: "todo",
+    resume: "Toute requête en annulation d'une opération électorale doit parvenir au Conseil constitutionnel dans les soixante-douze heures suivant la clôture du scrutin. Elle doit préciser les faits et les moyens, et la partie adverse dispose de quarante-huit heures pour répondre. Le Conseil proclame les résultats de la présidentielle dans les quinze jours suivant la clôture du scrutin. En cas d'annulation, une nouvelle élection a lieu entre vingt et quarante jours après, et le Président sortant reste en fonction. Les décisions du Conseil sur les opérations, les résultats et les candidatures ne sont susceptibles d'aucun recours.",
+    droits: "Un candidat, un parti ayant participé ou un agent du gouvernement peut saisir le Conseil dans les soixante-douze heures.",
+    demarches: "Rassembler les procès-verbaux et les témoignages avant la date limite, et confier la requête à un avocat.",
+    source: "Code électoral, articles 132 à 139 (texte lu) ; à confirmer"
+  },
+  {
+    module: "institutions",
+    theme: "ELECAM",
+    titre: "Indépendance d'ELECAM : ce qui est débattu",
+    reference: "Analyses juridiques et rapports internationaux (Brookings ; Revue du droit public, 2014) ; à confirmer",
+    statut: "todo",
+    resume: "Plusieurs analyses soulignent que le Président de la République nomme seul les membres du Conseil électoral par décret, ce qui limite l'indépendance d'ELECAM. La loi du 29 décembre 2006 prévoit en outre une liaison permanente avec le ministère de l'administration territoriale, et une inamovibilité de ses membres pendant le mandat. Des rapports d'observation ont relevé la coexistence d'ELECAM avec des commissions électorales mixtes. Ces critiques sont des analyses et non des décisions de justice.",
+    droits: "Un citoyen peut consulter ces analyses et les comparer avec les textes officiels.",
+    demarches: "Pour une analyse plus approfondie, consulter un juriste spécialisé en droit électoral.",
+    source: "Brookings ; Revue du droit public, n° 6, 2014 ; loi 2006/011 à confirmer"
+  }
+];
+FICHES.push(...FICHES_ELECAM);
+
+let moduleActif = null;
+let recherche = "";
+
+function rendreTabs() {
+  const tabs = document.getElementById("tabs");
+  const liste = MODULES;
+  tabs.innerHTML = "";
+  liste.forEach(m => {
+    const b = document.createElement("button");
+    b.className = "tab";
+    b.textContent = m.nom;
+    b.setAttribute("aria-pressed", String(moduleActif === m.id));
+    b.onclick = () => { moduleActif = m.id; rendreTabs(); rendreListe(); };
+    tabs.appendChild(b);
+  });
+}
+
+function echapper(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+function choisir(id) { moduleActif = id; rendreTabs(); rendreListe(); }
+
+function afficherChoix() {
+  const zone = document.getElementById("list");
+  zone.innerHTML = '<p class="empty">Choisissez un domaine pour afficher ses fiches.</p>' + MODULES.map(m => {
+    const n = FICHES.filter(f => f.module === m.id).length;
+    return '<article class="card"><h2>' + echapper(m.nom) + '</h2><p>' + n + ' fiche(s)</p><button class="tab" onclick="choisir(\'' + m.id + '\')">Ouvrir ce domaine</button></article>';
+  }).join("");
+}
+
+function rendreListe() {
+  if (!moduleActif) { afficherChoix(); return; }
+  const liste = document.getElementById("list");
+  const mots = recherche.toLowerCase().trim();
+  const resultats = FICHES.filter(f => {
+    if (f.module !== moduleActif) return false;
+    if (!mots) return true;
+    return [f.titre, f.reference, f.resume, f.theme].join(" ").toLowerCase().includes(mots);
+  });
+  if (!resultats.length) {
+    liste.innerHTML = '<p class="empty">Aucune fiche ne correspond à votre recherche.</p>';
+    return;
+  }
+  liste.innerHTML = resultats.map(f => `
+    <article class="card">
+      <div class="ref">${echapper(f.reference)}
+        <span class="badge ${f.statut === "ok" ? "ok" : "todo"}">${f.statut === "ok" ? "Vérifié" : "À clarifier par un juge"}</span>
+      </div>
+      <h2>${echapper(f.titre)}</h2>
+      <p><strong>En bref :</strong> ${echapper(f.resume)}</p>
+      <p><strong>Vos droits :</strong> ${echapper(f.droits)}</p>
+      <p><strong>Démarches :</strong> ${echapper(f.demarches)}</p>
+      <p><strong>Source :</strong> ${echapper(f.source)}</p>
+    </article>`).join("");
+}
+
+document.getElementById("q").addEventListener("input", e => {
+  recherche = e.target.value;
+  const mots = recherche.toLowerCase().trim();
+  if (!moduleActif && mots.length >= 3) {
+    const ids = [...new Set(FICHES.filter(f => [f.titre, f.reference, f.resume, f.theme].join(" ").toLowerCase().includes(mots)).map(f => f.module))];
+    if (ids.length === 1) { moduleActif = ids[0]; rendreTabs(); }
+  }
+  rendreListe();
+});
+function ouvrirDepuisLien() {
+  const id = decodeURIComponent(location.hash.replace("#", ""));
+  if (MODULES.some(m => m.id === id)) { moduleActif = id; }
+  rendreTabs();
+  rendreListe();
+}
+window.addEventListener("hashchange", ouvrirDepuisLien);
+ouvrirDepuisLien();
+</script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }</script>
+</body>
+</html>
